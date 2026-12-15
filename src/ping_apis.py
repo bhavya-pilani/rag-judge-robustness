@@ -31,7 +31,9 @@ def call_with_backoff(fn, max_retries: int = 4, base_delay: float = 3.0):
             return fn()
         except Exception as e:
             msg = str(e)
-            is_transient = any(code in msg for code in ["503", "429", "UNAVAILABLE", "overloaded"])
+            is_transient = any(
+                code in msg for code in ["503", "502", "429", "UNAVAILABLE", "overloaded", "rate_limit"]
+            )
             if not is_transient or attempt == max_retries - 1:
                 raise
             wait = base_delay * (2 ** attempt)
@@ -58,36 +60,6 @@ def ping_gemini():
     resp = call_with_backoff(_run)
     parsed = VerdictCheck.model_validate_json(resp.text)
     print(f"[OK] Gemini ({model_id}) -> {parsed.verdict} | tokens={resp.usage_metadata.total_token_count}")
-
-
-def ping_groq():
-    client = OpenAI(
-        api_key=os.environ["GROQ_API_KEY"],
-        base_url="https://api.groq.com/openai/v1",
-        default_headers={"Accept-Encoding": "gzip, deflate"},
-    )
-    model_id = CFG["judge_3_api"]["model_id"]
-
-    def _run():
-        return client.chat.completions.create(
-            model=model_id,
-            temperature=0.0,
-            max_tokens=512,
-            reasoning_effort="low",
-            response_format={"type": "json_object"},
-            messages=[
-                {
-                    "role": "system",
-                    "content": 'Respond only in JSON: {"reasoning": "...", "verdict": "Faithful" or "Unfaithful"}',
-                },
-                {"role": "user", "content": TEST_PROMPT},
-            ],
-        )
-
-    resp = call_with_backoff(_run)
-    raw = resp.choices[0].message.content
-    parsed = VerdictCheck.model_validate_json(raw)
-    print(f"[OK] Groq ({resp.model}, fp={resp.system_fingerprint}) -> {parsed.verdict} | tokens={resp.usage.total_tokens}")
 
 
 def ping_openrouter():
@@ -118,7 +90,7 @@ def ping_openrouter():
 
 
 if __name__ == "__main__":
-    for name, fn in [("Gemini", ping_gemini), ("Groq", ping_groq), ("OpenRouter", ping_openrouter)]:
+    for name, fn in [("Gemini", ping_gemini), ("OpenRouter", ping_openrouter)]:
         try:
             fn()
         except Exception as exc:

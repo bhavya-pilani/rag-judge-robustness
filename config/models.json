@@ -26,11 +26,14 @@
     "sleep_seconds": 15.0,
     "daily_cap": 95
   },
-  "rewriter_vendor_c": {
-    "provider": "openrouter_free",
-    "family": "nvidia",
-    "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "fallback_model_id": "nvidia/nemotron-3.5-super-vl:free",
+ "rewriter_vendor_c": {
+    "provider": "openrouter",
+    "model_id": "nvidia/nemotron-3.5-super-vl:free",
+    "fallback_models": [
+      "nvidia/nemotron-3.5-super-vl:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
     "temperature": 0.3,
     "sleep_seconds": 4.0,
     "daily_cap": 45
