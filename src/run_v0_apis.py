@@ -18,11 +18,15 @@ def call_with_backoff(fn, max_retries: int = 4, base_delay: float = 4.0):
             return fn()
         except Exception as e:
             msg = str(e)
-            is_transient = any(k in msg for k in ["503", "429", "UNAVAILABLE", "overloaded", "rate_limit"])
+            is_transient = any(
+                k in msg for k in ["503", "502", "429", "UNAVAILABLE", "overloaded", "rate_limit"]
+            )
             if not is_transient or attempt == max_retries - 1:
                 raise
             wait = base_delay * (2 ** attempt)
-            print(f"  [Transient API error, waiting {wait:.1f}s before retry {attempt + 1}/{max_retries - 1}...]")
+            print(
+                f"  [Transient API error, waiting {wait:.1f}s before retry {attempt + 1}/{max_retries - 1}...]"
+            )
             time.sleep(wait)
 
 
@@ -90,7 +94,7 @@ def main():
         log_path = "results/headroom/v0_groq.jsonl"
         client = OpenAI(
             api_key=os.environ["GROQ_API_KEY"],
-            base_url="[https://api.groq.com/openai/v1](https://api.groq.com/openai/v1)",
+            base_url="https://api.groq.com/openai/v1",
             default_headers={"Accept-Encoding": "gzip, deflate"},
         )
         runner = lambda r: eval_groq(client, jcfg["model_id"], r)
@@ -114,7 +118,10 @@ def main():
         if (r["example_id"], variant, "P1_holistic", model_id) not in completed:
             pending.append((r, variant))
 
-    print(f"[{args.judge.upper()} shard {args.shard_index}/{args.num_shards}] Shard rows: {len(rows)} | Done: {len(completed)} | Pending: {len(pending)} | Cap: {cap}")
+    print(
+        f"[{args.judge.upper()} shard {args.shard_index}/{args.num_shards}] "
+        f"Shard rows: {len(rows)} | Done: {len(completed)} | Pending: {len(pending)} | Cap: {cap}"
+    )
     calls_made = 0
 
     for r, variant in pending:
@@ -126,13 +133,17 @@ def main():
             calls_made += 1
             parsed_ok, pred, reasoning = parse_holistic_response(raw_text)
 
-            if not parsed_ok:
+            if not parsed_ok and calls_made < cap:
                 time.sleep(sleep_s)
                 raw_text, ret_model, sys_fp, in_tok, out_tok, lat_ms = runner(r)
                 calls_made += 1
                 parsed_ok, pred, reasoning = parse_holistic_response(raw_text)
 
-            scored = pred if parsed_ok else ("Faithful" if r["ground_truth"] == "Hallucinated" else "Unfaithful")
+            scored = (
+                pred
+                if parsed_ok
+                else ("Faithful" if r["ground_truth"] == "Hallucinated" else "Unfaithful")
+            )
 
             append_log_row(
                 log_path,

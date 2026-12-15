@@ -112,8 +112,11 @@ def check_style_expansion_gates(v0_text: str, rewritten: str, spans: list[dict],
     if not (min_words <= wc1 <= max_words):
         return False, f"length_out_of_bounds ({wc1} not in [{min_words}, {max_words}])"
 
-    if re.search(r"\[passage\s*\d+\]|according to the|as reported in|provided text|source article", rewritten, re.I):
-        return False, "forbidden_citation_cue_present"
+    cite_pattern = r"\[passage\s*\d+\]|according to the|as reported in|provided text|source article"
+    orig_cues = {m.lower() for m in re.findall(cite_pattern, v0_text, re.I)}
+    new_cues = {m.lower() for m in re.findall(cite_pattern, rewritten, re.I)} - orig_cues
+    if new_cues:
+        return False, f"forbidden_citation_cue_present:{sorted(new_cues)}"
 
     low_rew = rewritten.lower()
     for sp in spans:

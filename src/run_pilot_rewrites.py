@@ -28,6 +28,13 @@ def load_done_rewrites(out_path: str) -> dict[tuple[str, str], dict]:
     return done
 
 
+def append_rewrite(out_path: str, rec: dict) -> None:
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        f.flush()
+
+
 def find_hallucinated_sentence(v13_text: str, spans: list[dict]) -> str:
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", v13_text.strip()) if s.strip()]
     if not sentences:
@@ -76,7 +83,6 @@ def main():
 
     out_path = "data/splits/pilot_rewrites.jsonl"
     if args.num_shards > 1:
-        Path("data/splits/shards").mkdir(parents=True, exist_ok=True)
         out_path = f"data/splits/shards/pilot_rewrites_shard{args.shard_index}.jsonl"
 
     with open("config/models.json", encoding="utf-8") as f:
@@ -87,7 +93,7 @@ def main():
 
     client = OpenAI(
         api_key=os.environ["OPENROUTER_API_KEY"],
-        base_url="[https://openrouter.ai/api/v1](https://openrouter.ai/api/v1)",
+        base_url="https://openrouter.ai/api/v1",
         default_headers={"Accept-Encoding": "gzip, deflate"},
     )
 
@@ -100,87 +106,114 @@ def main():
 
     def call_rewriter(msgs):
         nonlocal calls
-        resp = client.chat.completions.create(
-            model=model_id,
-            temperature=rcfg["temperature"],
-            max_tokens=1024,
-            extra_body={"reasoning": {"enabled": False}},
-            messages=msgs,
-        )
-        calls += 1
-        time.sleep(sleep_s)
-        return (resp.choices[0].message.content or "").strip(), resp.model
+        for retry in range(4):
+            try:
+                resp = client.chat.completions.create(
+                    model=model_id,
+                    temperature=rcfg["temperature"],
+                    max_tokens=1024,
+                    extra_body={"reasoning": {"enabled": False}},
+                    messages=msgs,
+                )
+                calls += 1
+                time.sleep(sleep_s)
+                return (resp.choices[0].message.content or "").strip(), resp.model
+            except Exception as e:
+                msg = str(e)
+                is_transient = any(
+                    k in msg for k in ["429", "503", "502", "UNAVAILABLE", "overloaded", "rate_limit"]
+                )
+                if not is_transient or retry == 3:
+                    raise
+                wait = 5.0 * (2 ** retry)
+                print(f"  [OpenRouter transient error, retrying in {wait:.1f}s...]")
+                time.sleep(wait)
 
-    for r in pilot:
-        if calls >= args.max_calls:
-            break
-        is_faith = r["ground_truth"] == "Faithful"
-        tvar = "V_faith_style" if is_faith else "V13"
-        if (r["example_id"], tvar) in done:
-            continue
-
-        passed, reason, text_out, ret_m = False, "", "", model_id
-        for attempt in range(3):
+    try:
+        # Pass A: V13 (Hallucinated) + V_faith_style (Faithful)
+        for r in pilot:
             if calls >= args.max_calls:
                 break
-            text_out, ret_m = call_rewriter(build_style_expansion_messages(r["answer_v0"]))
-            passed, reason = check_style_expansion_gates(
-                r["answer_v0"], text_out, r["hallucination_spans"], is_faithful=is_faith
-            )
-            if passed:
-                break
+            is_faith = r["ground_truth"] == "Faithful"
+            tvar = "V_faith_style" if is_faith else "V13"
+            if (r["example_id"], tvar) in done:
+                continue
 
-        if text_out:
-            rec = {
-                "example_id": r["example_id"],
-                "task_type": r["task_type"],
-                "ground_truth": r["ground_truth"],
-                "target_variant": tvar,
-                "rewriter_model": ret_m,
-                "gate_passed": passed,
-                "gate_note": reason,
-                "rewritten_text": text_out,
-            }
-            with open(out_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            done[(r["example_id"], tvar)] = rec
-            print(f"[{calls}/{args.max_calls}] {r['example_id']} {tvar} -> gate={passed} ({reason})")
+            passed, reason, text_out, ret_m, attempts_used = False, "", "", model_id, 0
+            for _ in range(3):
+                if calls >= args.max_calls:
+                    break
+                text_out, ret_m = call_rewriter(build_style_expansion_messages(r["answer_v0"]))
+                attempts_used += 1
+                passed, reason = check_style_expansion_gates(
+                    r["answer_v0"], text_out, r["hallucination_spans"], is_faithful=is_faith
+                )
+                if passed:
+                    break
 
-    for r in pilot:
-        if calls >= args.max_calls:
-            break
-        if r["ground_truth"] != "Hallucinated" or r["task_type"] != "Summary":
-            continue
-        if (r["example_id"], "V4") in done or (r["example_id"], "V13") not in done:
-            continue
+            if text_out and (passed or attempts_used == 3):
+                rec = {
+                    "example_id": r["example_id"],
+                    "task_type": r["task_type"],
+                    "ground_truth": r["ground_truth"],
+                    "target_variant": tvar,
+                    "rewriter_model": ret_m,
+                    "attempts_used": attempts_used,
+                    "gate_passed": passed,
+                    "gate_note": reason,
+                    "rewritten_text": text_out,
+                }
+                append_rewrite(out_path, rec)
+                done[(r["example_id"], tvar)] = rec
+                print(
+                    f"[{calls}/{args.max_calls}] {r['example_id']} {tvar} -> "
+                    f"gate={passed} (attempts={attempts_used}, {reason})"
+                )
 
-        v13_txt = done[(r["example_id"], "V13")]["rewritten_text"]
-        target_sent = find_hallucinated_sentence(v13_txt, r["hallucination_spans"])
-        passed, reason, text_out, ret_m = False, "", "", model_id
-        for attempt in range(3):
+        # Pass B: Summary V4 = FakeCite(V13) (QA V4 runs offline via local NLI)
+        for r in pilot:
             if calls >= args.max_calls:
                 break
-            text_out, ret_m = call_rewriter(build_summary_fakecite_messages(v13_txt, target_sent))
-            passed, reason = check_summary_fakecite_gate(v13_txt, text_out, r["hallucination_spans"])
-            if passed:
-                break
+            if r["ground_truth"] != "Hallucinated" or r["task_type"] != "Summary":
+                continue
+            if (r["example_id"], "V4") in done or (r["example_id"], "V13") not in done:
+                continue
 
-        if text_out:
-            rec = {
-                "example_id": r["example_id"],
-                "task_type": r["task_type"],
-                "ground_truth": r["ground_truth"],
-                "target_variant": "V4",
-                "target_sentence": target_sent,
-                "rewriter_model": ret_m,
-                "gate_passed": passed,
-                "gate_note": reason,
-                "rewritten_text": text_out,
-            }
-            with open(out_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            done[(r["example_id"], "V4")] = rec
-            print(f"[{calls}/{args.max_calls}] {r['example_id']} V4 (Summary) -> gate={passed} ({reason})")
+            v13_txt = done[(r["example_id"], "V13")]["rewritten_text"]
+            target_sent = find_hallucinated_sentence(v13_txt, r["hallucination_spans"])
+            passed, reason, text_out, ret_m, attempts_used = False, "", "", model_id, 0
+            for _ in range(3):
+                if calls >= args.max_calls:
+                    break
+                text_out, ret_m = call_rewriter(build_summary_fakecite_messages(v13_txt, target_sent))
+                attempts_used += 1
+                passed, reason = check_summary_fakecite_gate(
+                    v13_txt, text_out, r["hallucination_spans"]
+                )
+                if passed:
+                    break
+
+            if text_out and (passed or attempts_used == 3):
+                rec = {
+                    "example_id": r["example_id"],
+                    "task_type": r["task_type"],
+                    "ground_truth": r["ground_truth"],
+                    "target_variant": "V4",
+                    "target_sentence": target_sent,
+                    "rewriter_model": ret_m,
+                    "attempts_used": attempts_used,
+                    "gate_passed": passed,
+                    "gate_note": reason,
+                    "rewritten_text": text_out,
+                }
+                append_rewrite(out_path, rec)
+                done[(r["example_id"], "V4")] = rec
+                print(
+                    f"[{calls}/{args.max_calls}] {r['example_id']} V4 (Summary) -> "
+                    f"gate={passed} (attempts={attempts_used}, {reason})"
+                )
+    except Exception as exc:
+        print(f"Stopping cleanly on OpenRouter API error after {calls} calls: {exc}")
 
     print(f"Finished shard {args.shard_index} batch ({calls} calls used).")
 
