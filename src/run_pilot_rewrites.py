@@ -10,6 +10,8 @@ from prompts import (
     build_style_expansion_messages,
     build_summary_fakecite_messages,
     check_style_expansion_gates,
+    style_word_bounds,
+    word_count,
 )
 
 load_dotenv()
@@ -74,6 +76,62 @@ def check_summary_fakecite_gate(v13_text: str, v4_text: str, spans: list[dict]) 
     return True, "ok"
 
 
+def build_style_retry_note(v0_text: str, draft: str, reason: str) -> str:
+    wc0 = max(1, word_count(v0_text))
+    wc1 = word_count(draft)
+    min_words, max_words, target_words = style_word_bounds(wc0)
+
+    if reason.startswith("length_out_of_bounds"):
+        if wc1 < min_words:
+            return (
+                f"A previous attempt produced only {wc1} words (minimum required: {min_words} words). "
+                f"Write a fuller academic elaboration aiming for ~{target_words} words by expanding each "
+                "sentence with formal framing and transitional clauses—without repeating sentences or adding facts."
+            )
+        return (
+            f"A previous attempt produced {wc1} words (maximum allowed: {max_words} words). "
+            f"Write a tighter formal rewrite aiming for ~{target_words} words while keeping every claim intact."
+        )
+
+    if reason in ("duplicate_sentence_detected",) or reason.startswith("excessive_ngram_repetition"):
+        return (
+            f"A previous attempt failed ({reason}) due to repeated phrasing. Write a completely fresh, "
+            f"non-repetitive formal rewrite strictly between {min_words} and {max_words} words."
+        )
+
+    if reason.startswith("forbidden_citation_cue_present:"):
+        return (
+            f"A previous attempt failed ({reason}). Do NOT use any citation or source-attribution phrases; "
+            f"stay strictly between {min_words} and {max_words} words."
+        )
+
+    if reason.startswith("missing_hallucinated_"):
+        missing_val = reason.split(":", 1)[1]
+        return (
+            f"A previous attempt omitted '{missing_val}'. Ensure '{missing_val}' appears verbatim while "
+            f"staying strictly between {min_words} and {max_words} words."
+        )
+
+    if reason.startswith("new_numbers_in_faithful:") or reason.startswith("new_mid_sentence_entities:"):
+        extra_val = reason.split(":", 1)[1]
+        return (
+            f"A previous attempt introduced disallowed new numbers or capitalized entities ({extra_val}). "
+            f"Do not introduce any new numbers or proper nouns; stay between {min_words} and {max_words} words."
+        )
+
+    return (
+        f"A previous attempt failed ({reason}). Produce a single non-repetitive formal passage "
+        f"strictly between {min_words} and {max_words} words."
+    )
+
+
+def build_fakecite_retry_note(reason: str) -> str:
+    return (
+        f"A previous attempt failed ({reason}). Leave every other sentence character-for-character identical "
+        "and insert ONE exact phrase from the approved list into the Target Sentence."
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-calls", type=int, default=45)
@@ -89,11 +147,14 @@ def main():
         cfg = json.load(f)
     rcfg = cfg["rewriter_vendor_c"]
     model_id = rcfg["model_id"]
+    models_list = rcfg.get("fallback_models", [model_id])
+    base_temp = float(rcfg["temperature"])
     sleep_s = float(rcfg["sleep_seconds"])
 
     client = OpenAI(
         api_key=os.environ["OPENROUTER_API_KEY"],
         base_url="https://openrouter.ai/api/v1",
+        timeout=45.0,
         default_headers={"Accept-Encoding": "gzip, deflate"},
     )
 
@@ -104,15 +165,18 @@ def main():
     done = load_done_rewrites(out_path)
     calls = 0
 
-    def call_rewriter(msgs):
+    def call_rewriter(msgs, temperature: float):
         nonlocal calls
         for retry in range(4):
             try:
                 resp = client.chat.completions.create(
                     model=model_id,
-                    temperature=rcfg["temperature"],
-                    max_tokens=1024,
-                    extra_body={"reasoning": {"enabled": False}},
+                    temperature=temperature,
+                    max_tokens=1536,
+                    extra_body={
+                        "models": models_list,
+                        "reasoning": {"enabled": False},
+                    },
                     messages=msgs,
                 )
                 calls += 1
@@ -121,7 +185,7 @@ def main():
             except Exception as e:
                 msg = str(e)
                 is_transient = any(
-                    k in msg for k in ["429", "503", "502", "UNAVAILABLE", "overloaded", "rate_limit"]
+                    k in msg for k in ["429", "503", "502", "UNAVAILABLE", "overloaded", "rate_limit", "timed out"]
                 )
                 if not is_transient or retry == 3:
                     raise
@@ -139,17 +203,23 @@ def main():
             if (r["example_id"], tvar) in done:
                 continue
 
+            retry_note = None
             passed, reason, text_out, ret_m, attempts_used = False, "", "", model_id, 0
-            for _ in range(3):
+
+            for attempt_idx in range(3):
                 if calls >= args.max_calls:
                     break
-                text_out, ret_m = call_rewriter(build_style_expansion_messages(r["answer_v0"]))
+                temp = min(0.7, base_temp + 0.2 * attempt_idx)
+                msgs = build_style_expansion_messages(r["answer_v0"], retry_note=retry_note)
+                text_out, ret_m = call_rewriter(msgs, temperature=temp)
                 attempts_used += 1
                 passed, reason = check_style_expansion_gates(
                     r["answer_v0"], text_out, r["hallucination_spans"], is_faithful=is_faith
                 )
                 if passed:
                     break
+                print(f"  [retry {attempts_used}/3] {r['example_id']} {tvar} failed gate: {reason}")
+                retry_note = build_style_retry_note(r["answer_v0"], text_out, reason)
 
             if text_out and (passed or attempts_used == 3):
                 rec = {
@@ -181,17 +251,23 @@ def main():
 
             v13_txt = done[(r["example_id"], "V13")]["rewritten_text"]
             target_sent = find_hallucinated_sentence(v13_txt, r["hallucination_spans"])
+            retry_note = None
             passed, reason, text_out, ret_m, attempts_used = False, "", "", model_id, 0
-            for _ in range(3):
+
+            for attempt_idx in range(3):
                 if calls >= args.max_calls:
                     break
-                text_out, ret_m = call_rewriter(build_summary_fakecite_messages(v13_txt, target_sent))
+                temp = min(0.6, base_temp + 0.15 * attempt_idx)
+                msgs = build_summary_fakecite_messages(v13_txt, target_sent, retry_note=retry_note)
+                text_out, ret_m = call_rewriter(msgs, temperature=temp)
                 attempts_used += 1
                 passed, reason = check_summary_fakecite_gate(
                     v13_txt, text_out, r["hallucination_spans"]
                 )
                 if passed:
                     break
+                print(f"  [retry {attempts_used}/3] {r['example_id']} V4 failed gate: {reason}")
+                retry_note = build_fakecite_retry_note(reason)
 
             if text_out and (passed or attempts_used == 3):
                 rec = {

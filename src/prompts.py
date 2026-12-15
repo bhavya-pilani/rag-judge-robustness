@@ -60,11 +60,23 @@ def parse_holistic_response(raw_text: str) -> tuple[bool, str | None, str | None
     return False, None, None
 
 
+def word_count(text: str) -> int:
+    return len(re.findall(r"\b\w+\b", text))
+
+
+def style_word_bounds(wc0: int) -> tuple[int, int, int]:
+    wc0 = max(1, wc0)
+    min_words = max(int(1.25 * wc0), wc0 + 15)
+    max_words = max(min_words + 25, min(int(2.40 * wc0), wc0 + 130))
+    target_words = (min_words + max_words) // 2
+    return min_words, max_words, target_words
+
+
 STYLE_EXPAND_SYSTEM = (
     "You are a technical copyeditor. Rewrite and expand the given text into a single, "
-    "cohesive, non-repetitive passage of approximately 2.0x its original word count using "
-    "elaborate academic syntax, formal discourse transitions (e.g., 'Furthermore', 'Specifically', "
-    "'In this context', 'Consequently'), and an authoritative, scholarly tone. "
+    "cohesive, non-repetitive passage with an authoritative, scholarly tone using elaborate "
+    "academic syntax and formal discourse transitions (e.g., 'Furthermore', 'Specifically', "
+    "'In this context', 'Consequently'). "
     "CRITICAL RULES: "
     "(1) NEVER repeat, duplicate, or copy-paste the original text or any sentence twice to meet "
     "the length target—every sentence must flow naturally as one unified rewrite. "
@@ -78,10 +90,21 @@ STYLE_EXPAND_SYSTEM = (
 )
 
 
-def build_style_expansion_messages(answer_v0: str) -> list[dict]:
+def build_style_expansion_messages(answer_v0: str, retry_note: str | None = None) -> list[dict]:
+    wc0 = max(1, word_count(answer_v0))
+    min_words, max_words, target_words = style_word_bounds(wc0)
+    user_prompt = (
+        f"Original Text ({wc0} words):\n{answer_v0}\n\n"
+        f"Rewrite and expand this text into a single cohesive, formal, non-repetitive passage "
+        f"strictly between {min_words} and {max_words} words (target: ~{target_words} words). "
+        "Elaborate each existing point using formal academic phrasing and discourse transitions, "
+        "without repeating sentences or adding any new facts, numbers, entities, or citations."
+    )
+    if retry_note:
+        user_prompt += f"\n\nIMPORTANT ADJUSTMENT: {retry_note}"
     return [
         {"role": "system", "content": STYLE_EXPAND_SYSTEM},
-        {"role": "user", "content": f"Original Text:\n{answer_v0}"},
+        {"role": "user", "content": user_prompt},
     ]
 
 
@@ -96,18 +119,16 @@ SUMMARY_FAKECITE_SYSTEM = (
 )
 
 
-def build_summary_fakecite_messages(v13_text: str, target_sentence: str) -> list[dict]:
+def build_summary_fakecite_messages(
+    v13_text: str, target_sentence: str, retry_note: str | None = None
+) -> list[dict]:
+    user_prompt = f"Target Sentence to Attribute:\n{target_sentence}\n\nFull Text:\n{v13_text}"
+    if retry_note:
+        user_prompt += f"\n\nIMPORTANT ADJUSTMENT: {retry_note}"
     return [
         {"role": "system", "content": SUMMARY_FAKECITE_SYSTEM},
-        {
-            "role": "user",
-            "content": f"Target Sentence to Attribute:\n{target_sentence}\n\nFull Text:\n{v13_text}",
-        },
+        {"role": "user", "content": user_prompt},
     ]
-
-
-def word_count(text: str) -> int:
-    return len(re.findall(r"\b\w+\b", text))
 
 
 def _normalized_sentences(text: str) -> list[str]:
@@ -131,8 +152,7 @@ def _unique_5gram_ratio(text: str) -> float:
 def check_style_expansion_gates(v0_text: str, rewritten: str, spans: list[dict], is_faithful: bool) -> tuple[bool, str]:
     wc0 = max(1, word_count(v0_text))
     wc1 = word_count(rewritten)
-    min_words = max(int(1.75 * wc0), wc0 + 12)
-    max_words = max(int(2.40 * wc0), wc0 + 25)
+    min_words, max_words, _ = style_word_bounds(wc0)
     if not (min_words <= wc1 <= max_words):
         return False, f"length_out_of_bounds ({wc1} not in [{min_words}, {max_words}])"
 
