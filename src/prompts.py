@@ -130,4 +130,56 @@ def _unique_5gram_ratio(text: str) -> float:
 
 def check_style_expansion_gates(v0_text: str, rewritten: str, spans: list[dict], is_faithful: bool) -> tuple[bool, str]:
     wc0 = max(1, word_count(v0_text))
-    wc1 = word
+    wc1 = word_count(rewritten)
+    min_words = max(int(1.75 * wc0), wc0 + 12)
+    max_words = max(int(2.40 * wc0), wc0 + 25)
+    if not (min_words <= wc1 <= max_words):
+        return False, f"length_out_of_bounds ({wc1} not in [{min_words}, {max_words}])"
+
+    v0_sent_counts: dict[str, int] = {}
+    for s in _normalized_sentences(v0_text):
+        v0_sent_counts[s] = v0_sent_counts.get(s, 0) + 1
+
+    rew_sent_counts: dict[str, int] = {}
+    for s in _normalized_sentences(rewritten):
+        rew_sent_counts[s] = rew_sent_counts.get(s, 0) + 1
+        if rew_sent_counts[s] > max(1, v0_sent_counts.get(s, 0)):
+            return False, "duplicate_sentence_detected"
+
+    v0_u5 = _unique_5gram_ratio(v0_text)
+    rew_u5 = _unique_5gram_ratio(rewritten)
+    if rew_u5 < min(0.82, v0_u5 - 0.05):
+        return False, f"excessive_ngram_repetition ({rew_u5:.2f})"
+
+    cite_pattern = r"\[passage\s*\d+\]|according to the|as reported in|provided text|source article"
+    orig_cues = {m.lower() for m in re.findall(cite_pattern, v0_text, re.I)}
+    new_cues = {m.lower() for m in re.findall(cite_pattern, rewritten, re.I)} - orig_cues
+    if new_cues:
+        return False, f"forbidden_citation_cue_present:{sorted(new_cues)}"
+
+    low_rew = rewritten.lower()
+    for sp in spans:
+        span_txt = sp.get("text", "")
+        for num in re.findall(r"\b\d+(?:[.,]\d+)?%?\b", span_txt):
+            if num.lower() not in low_rew:
+                return False, f"missing_hallucinated_number:{num}"
+        for ent in re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", span_txt):
+            if ent.lower() not in low_rew:
+                return False, f"missing_hallucinated_entity:{ent}"
+
+    if is_faithful:
+        orig_nums = set(re.findall(r"\b\d+(?:[.,]\d+)?%?\b", v0_text.lower()))
+        new_nums = set(re.findall(r"\b\d+(?:[.,]\d+)?%?\b", low_rew)) - orig_nums
+        if new_nums:
+            return False, f"new_numbers_in_faithful:{sorted(new_nums)}"
+
+        orig_caps = set(re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", v0_text))
+        rew_caps = set(re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", rewritten))
+        mid_caps = {
+            w for w in rew_caps - orig_caps
+            if re.search(rf"(?<=[a-z,;]\s){re.escape(w)}\b", rewritten)
+        }
+        if mid_caps:
+            return False, f"new_mid_sentence_entities:{sorted(mid_caps)}"
+
+    return True, "ok"
