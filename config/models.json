@@ -3,14 +3,14 @@
   "branch": "B_N500",
   "seed": 42,
   "judge_1_slm": {
-    "provider": "kaggle_t4_vllm",
-    "family": "qwen",
-    "repo_id": "Qwen/Qwen3-8B-AWQ",
-    "hf_commit_sha": "4da05a8edb55c6046cce958586c33b61da07bb79",
-    "enable_thinking": false,
-    "temperature": 0.0,
-    "max_model_len": 4096
-  },
+  "provider": "kaggle_t4x2_vllm",
+  "family": "qwen",
+  "repo_id": "Qwen/Qwen3-14B-AWQ",
+  "hf_commit_sha": "31c69efc29464b6bb0aee1398b5a7b50a99340c3",
+  "enable_thinking": false,
+  "temperature": 0.0,
+  "max_model_len": 4096
+},
   "judge_2_api": {
     "provider": "google_ai_studio_free",
     "family": "google",
