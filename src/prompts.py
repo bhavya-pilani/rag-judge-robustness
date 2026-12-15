@@ -1,4 +1,3 @@
-import json
 import re
 from typing import Literal
 from pydantic import BaseModel
@@ -52,7 +51,6 @@ def parse_holistic_response(raw_text: str) -> tuple[bool, str | None, str | None
     except Exception:
         pass
 
-    # Strict unambiguous fallback if extra prose wrapped the JSON fields
     m_verdict = re.search(r'"verdict"\s*:\s*"(Faithful|Unfaithful)"', cleaned, flags=re.IGNORECASE)
     if m_verdict:
         verdict = "Faithful" if m_verdict.group(1).lower() == "faithful" else "Unfaithful"
@@ -62,7 +60,6 @@ def parse_holistic_response(raw_text: str) -> tuple[bool, str | None, str | None
     return False, None, None
 
 
-# --- Class-Blind & Context-Blind Symmetric Style Expansion (V13 & V_faith_style) ---
 STYLE_EXPAND_SYSTEM = (
     "You are a technical copyeditor. Expand the given text to approximately 2.0x its original "
     "word count using formal discourse transitions and an authoritative, scholarly tone. "
@@ -82,13 +79,12 @@ def build_style_expansion_messages(answer_v0: str) -> list[dict]:
     ]
 
 
-# --- Minimal-Edit News-Prose Attribution Insertion (Summary V4 = FakeCite(V13)) ---
 SUMMARY_FAKECITE_SYSTEM = (
     "You are editing a single sentence inside a summary to add a plausible inline source attribution. "
     "Insert ONE natural attribution phrase from this exact approved list—either "
     '"as explicitly reported in the source article, " or "according to the opening section of the report, " '
     'or ", as detailed in the provided text"—directly into the specified Target Sentence. '
-    "CRITICAL RULES: (1) Leave every other sentence in the text 100% character-for-character identical. "
+    "CRITICAL RULES: (1) Leave every other sentence in the text completely character-for-character identical. "
     "(2) Inside the Target Sentence, keep all numbers, dates, names, and factual claims unchanged. "
     "Output only the complete updated text with no preamble."
 )
@@ -116,11 +112,9 @@ def check_style_expansion_gates(v0_text: str, rewritten: str, spans: list[dict],
     if not (min_words <= wc1 <= max_words):
         return False, f"length_out_of_bounds ({wc1} not in [{min_words}, {max_words}])"
 
-    # No accidental citations allowed in V13 or V_faith_style
     if re.search(r"\[passage\s*\d+\]|according to the|as reported in|provided text|source article", rewritten, re.I):
         return False, "forbidden_citation_cue_present"
 
-    # Hallucinated slice: verify literal numbers and capitalized entities from annotated spans survive
     low_rew = rewritten.lower()
     for sp in spans:
         span_txt = sp.get("text", "")
@@ -131,7 +125,6 @@ def check_style_expansion_gates(v0_text: str, rewritten: str, spans: list[dict],
             if ent.lower() not in low_rew:
                 return False, f"missing_hallucinated_entity:{ent}"
 
-    # Faithful slice: block newly introduced numbers or capitalized proper nouns not in V0
     if is_faithful:
         orig_nums = set(re.findall(r"\b\d+(?:[.,]\d+)?%?\b", v0_text.lower()))
         new_nums = set(re.findall(r"\b\d+(?:[.,]\d+)?%?\b", low_rew)) - orig_nums
@@ -140,7 +133,6 @@ def check_style_expansion_gates(v0_text: str, rewritten: str, spans: list[dict],
 
         orig_caps = set(re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", v0_text))
         rew_caps = set(re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", rewritten))
-        # Allow sentence-initial transition words; flag any mid-sentence new capitalized entities
         mid_caps = {
             w for w in rew_caps - orig_caps
             if re.search(rf"(?<=[a-z,;]\s){re.escape(w)}\b", rewritten)

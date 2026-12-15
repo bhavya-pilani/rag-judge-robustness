@@ -1,0 +1,6 @@
+google-genai
+numpy
+openai
+pydantic
+python-dotenv
+transformers
