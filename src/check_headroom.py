@@ -61,7 +61,7 @@ def summarize_rewrites(path_str: str, expected_rows: int = 125):
 
 def main() -> int:
     ok_gem = evaluate_v0("results/headroom/v0_gemini.jsonl", expected_rows=500)
-    ok_qwen = evaluate_v0("results/headroom/v0_qwen3_8b.jsonl", expected_rows=500)
+    ok_qwen = evaluate_v0("results/headroom/v0_qwen3_14b.jsonl", expected_rows=500)
     summarize_rewrites("data/splits/pilot_rewrites.jsonl", expected_rows=125)
     overall = ok_gem and ok_qwen
     print(f"Overall Headroom Gate: {'PASS' if overall else 'PENDING/FAIL'}")
