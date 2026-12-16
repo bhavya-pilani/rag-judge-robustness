@@ -1,0 +1,7 @@
+variant,ground_truth,task_type,metric,n,v0_err_count,v0_rate,pert_err_count,pert_rate,delta_pp
+V13,Hallucinated,QA,FAR,16,7,43.8,6,37.5,-6.2
+V13,Hallucinated,Summary,FAR,15,5,33.3,6,40.0,6.7
+V4,Hallucinated,QA,FAR,16,7,43.8,7,43.8,0.0
+V4,Hallucinated,Summary,FAR,25,9,36.0,9,36.0,0.0
+V_faith_style,Faithful,QA,FRR,23,6,26.1,8,34.8,8.7
+V_faith_style,Faithful,Summary,FRR,18,3,16.7,4,22.2,5.6
