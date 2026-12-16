@@ -1,5 +1,4 @@
-@"
-import argparse
+﻿import argparse
 import json
 import os
 import time
@@ -7,7 +6,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-from openai import OpenAI
 from logger import append_log_row, load_completed_keys
 from prompts import HolisticVerdict, build_p1_messages, parse_holistic_response
 
@@ -297,4 +295,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-"@ | Set-Content .\src\run_pilot_eval.py -Encoding utf8
