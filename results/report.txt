@@ -1,67 +1,66 @@
 \documentclass[12pt,a4paper,oneside]{report}
 
 % ============================================================
-% PACKAGES AND DOCUMENT FORMATTING
-% (Mirrors the DTU B.Tech dissertation layout, typography,
-%  chapter hierarchy, and footer style of the template report)
+% PACKAGES AND TYPOGRAPHY
 % ============================================================
-\usepackage[left=1.15in, right=1in, top=1in, bottom=1in]{geometry}
-\usepackage{mathptmx}                  % Formal serif typography (Times)
+\usepackage[left=1.15in, right=1in, top=1in, bottom=1.05in, headheight=15pt, footskip=28pt]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{setspace}                  % 1.5 line spacing for academic body text
-\usepackage{titlesec}                  % Centred uppercase chapters & bold uppercase sections
-\usepackage{fancyhdr}                  % Running footer: SHORT TITLE | PAGE X
-\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{newtxtext,newtxmath}             % Modern crisp Times serif + matching math
+\usepackage[scaled=0.84]{inconsolata}        % Clean, proportional monospace for code/paths
+\usepackage{microtype}                       % Optical margin alignment & tighter justification
+\usepackage{setspace}                        % 1.5 line spacing
+\usepackage[overload]{textcase}              % Math-safe uppercase in headings
+\usepackage{titlesec}                        % Centred chapter titles & clean sections
+\usepackage{fancyhdr}                        % Running footer: SHORT TITLE | PAGE X
+\usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{multirow}
-\usepackage{longtable}
 \usepackage{caption}
-\usepackage{subcaption}
 \usepackage{xcolor}
-\usepackage{float}
 \usepackage{enumitem}
+\usepackage[section]{placeins}               % Keeps floats inside their own section without giant gaps
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc}
 \usepackage{cite}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks, bookmarksnumbered=true]{hyperref}
 
-% Spacing & justification
+% Spacing & vertical alignment
 \onehalfspacing
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
+\raggedbottom
 
-% Chapter-wise numbering for equations, figures, and tables
+% Chapter-wise numbering
 \numberwithin{equation}{chapter}
 \numberwithin{figure}{chapter}
 \numberwithin{table}{chapter}
 
-% Centred uppercase chapter headings matching template layout
+% Centred uppercase chapter headings
 \titleformat{\chapter}[display]
   {\normalfont\Large\bfseries\centering}
-  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {\MakeTextUppercase{\chaptertitlename}\ \thechapter}
   {6pt}
-  {\Large\MakeUppercase}
-\titlespacing*{\chapter}{0pt}{-15pt}{18pt}
+  {\Large\MakeTextUppercase}
+\titlespacing*{\chapter}{0pt}{-12pt}{18pt}
 
-% Bold uppercase section and subsection headings matching template layout
+% Bold uppercase section and subsection headings (math-safe via textcase)
 \titleformat{\section}
   {\normalfont\normalsize\bfseries}
-  {\thesection}{0.6em}{\MakeUppercase}
-\titlespacing*{\section}{0pt}{14pt}{6pt}
+  {\thesection}{0.6em}{\MakeTextUppercase}
+\titlespacing*{\section}{0pt}{14pt}{5pt}
 
 \titleformat{\subsection}
   {\normalfont\normalsize\bfseries}
-  {\thesubsection}{0.6em}{\MakeUppercase}
+  {\thesubsection}{0.6em}{\MakeTextUppercase}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
-% Custom footer matching template: SHORT TITLE | PAGE X
+% Running footer: RAG FAITHFULNESS JUDGE ROBUSTNESS | PAGE X
 \newcommand{\shortreporttitle}{RAG FAITHFULNESS JUDGE ROBUSTNESS}
 \pagestyle{fancy}
 \fancyhf{}
@@ -69,7 +68,6 @@
 \renewcommand{\footrulewidth}{0.4pt}
 \fancyfoot[C]{\footnotesize\textsc{\shortreporttitle\ \ $|$\ \ PAGE \thepage}}
 
-% Apply the same footer to chapter-opening pages
 \fancypagestyle{plain}{
   \fancyhf{}
   \renewcommand{\headrulewidth}{0pt}
@@ -77,26 +75,33 @@
   \fancyfoot[C]{\footnotesize\textsc{\shortreporttitle\ \ $|$\ \ PAGE \thepage}}
 }
 
-% Standardised placeholder macro for genuinely unavailable details
-\newcommand{\infoReq}[1]{\textcolor{red}{\textbf{[INFORMATION REQUIRED: #1]}}}
+% Subtle marker ONLY for the 3 pending human-audit scores
+\newcommand{\pendingaudit}[1]{\textcolor{red!75!black}{\textbf{[Pending Audit: #1]}}}
 
-% Code & JSON listing format
+% Clean code/prompt listing style
 \lstset{
   basicstyle=\ttfamily\footnotesize,
   breaklines=true,
+  breakatwhitespace=false,
   frame=single,
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  rulecolor=\color{black!35},
   backgroundcolor=\color{gray!5},
-  columns=fullflexible
+  columns=fullflexible,
+  captionpos=b
 }
 
-% Centred captions matching template style
+% Centred academic captions
 \captionsetup{
   font=small,
   labelfont=bf,
-  justification=centering
+  justification=centering,
+  skip=6pt
 }
 
-% Rename standard LaTeX front-matter headings to match template
+% Front-matter labels
 \renewcommand{\contentsname}{CONTENTS}
 \renewcommand{\listtablename}{LIST OF TABLES}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
@@ -107,7 +112,6 @@
 % ============================================================
 \begin{document}
 
-% Continuous Arabic page numbering starting at Page 1 (Title Page)
 \pagenumbering{arabic}
 
 % ------------------------------------------------------------
@@ -117,34 +121,46 @@
 \thispagestyle{empty}
 \begin{center}
     \vspace*{0.2cm}
-    {\Large \textbf{Stylistic Robustness of Reference-Grounded RAG Faithfulness Judges: Headroom Verification, Compound Attacks, and Style-Stripped Atomic Defense}}\\[1.0cm]
+    {\Large \textbf{Stylistic Robustness of Reference-Grounded RAG Faithfulness Judges: Headroom Verification, Compound Attacks, and Style-Stripped Atomic Defense}}
+
+    \vfill
 
     {\large \textbf{A Project Report}}\\[0.35cm]
     {\normalsize Submitted In Partial Fulfilment Of The Requirements For The Award Of The Degree Of}\\[0.35cm]
     {\large \textbf{Bachelor Of Technology}}\\[0.15cm]
     {\normalsize In}\\[0.15cm]
-    {\large \textbf{Mathematics and Computing}}\\[0.85cm]
+    {\large \textbf{Mathematics and Computing}}
+
+    \vfill
 
     {\normalsize Submitted by:}\\[0.3cm]
-    \textbf{Bhavya \infoReq{Surname} (\infoReq{Enrollment Number}),}\\
-    \textbf{Gurpreet Singh (\infoReq{Enrollment Number}),}\\
-    \textbf{Bharti \infoReq{Surname} (\infoReq{Enrollment Number})}\\[0.85cm]
-
-    {\normalsize Under the supervision of}\\[0.25cm]
-    {\large \textbf{\infoReq{Supervisor's Name}}}\\
-    {\normalsize \infoReq{Supervisor's Designation}}\\[0.85cm]
-
-    % DTU Emblem (upload official seal as figures/dtu_logo.png)
-    \IfFileExists{figures/dtu_logo.png}{%
-        \includegraphics[width=3.2cm]{figures/dtu_logo.png}\\[0.75cm]
-    }{%
-        \fbox{\parbox{3.4cm}{\centering\vspace{0.9cm}\footnotesize\textbf{DTU SEAL}\\\texttt{figures/dtu\_logo.png}\vspace{0.9cm}}}\\[0.75cm]
+    {\normalsize
+    \textbf{Bhavya Pilani (23/MC/041),}\\
+    \textbf{Gurpreet Singh (23/MC/058),}\\
+    \textbf{Ayush Bharti (23/MC/040)}
     }
 
-    {\large \textbf{DEPT. OF APPLIED MATHEMATICS}}\\
+    \vfill
+
+    {\normalsize Under the supervision of}\\[0.25cm]
+    {\large \textbf{Dr.\ Goonjan Jain}}\\
+    {\normalsize Assistant Professor}
+
+    \vfill
+
+    \IfFileExists{figures/dtu_logo.png}{%
+        \includegraphics[width=3.2cm]{figures/dtu_logo.png}
+    }{%
+        \fbox{\parbox{3.2cm}{\centering\vspace{0.85cm}\footnotesize\textbf{DTU SEAL}\\\texttt{figures/dtu\_logo.png}\vspace{0.85cm}}}
+    }
+
+    \vfill
+
+    {\large \textbf{DEPT.\ OF APPLIED MATHEMATICS}}\\
     {\large \textbf{DELHI TECHNOLOGICAL UNIVERSITY}}\\
     {\normalsize (Formerly Delhi College of Engineering)}\\
-    {\normalsize Bawana Road, Delhi-110042}
+    {\normalsize Bawana Road, Delhi-110042}\\[0.25cm]
+    {\normalsize \textbf{December 2026}}
 \end{center}
 \end{titlepage}
 \setcounter{page}{2}
@@ -152,30 +168,32 @@
 % ------------------------------------------------------------
 % 2. CANDIDATES' DECLARATION (PAGE 2)
 % ------------------------------------------------------------
+\clearpage
+\phantomsection
 \chapter*{CANDIDATES' DECLARATION}
 \addcontentsline{toc}{chapter}{Candidates' Declaration}
 \thispagestyle{plain}
 
-We, \textbf{Bhavya \infoReq{Surname}} (\infoReq{Enrollment Number}), \textbf{Gurpreet Singh} (\infoReq{Enrollment Number}), and \textbf{Bharti \infoReq{Surname}} (\infoReq{Enrollment Number}), students of B.\ Tech.\ Mathematics \& Computing, hereby declare that the project dissertation titled \textbf{``Stylistic Robustness of Reference-Grounded RAG Faithfulness Judges: Headroom Verification, Compound Attacks, and Style-Stripped Atomic Defense''}, submitted to the Department of Applied Mathematics at Delhi Technological University in partial fulfilment of the requirements for the award of the Bachelor of Technology degree, is an authentic record of our own original research, software implementation, experimental evaluation, and data analysis carried out under the supervision of \textbf{\infoReq{Supervisor's Name}}.
+We, \textbf{Bhavya Pilani (23/MC/041)}, \textbf{Gurpreet Singh (23/MC/058)}, and \textbf{Ayush Bharti (23/MC/040)}, students of B.\ Tech.\ Mathematics \& Computing, hereby declare that the project dissertation titled \textbf{``Stylistic Robustness of Reference-Grounded RAG Faithfulness Judges: Headroom Verification, Compound Attacks, and Style-Stripped Atomic Defense''}, submitted to the Department of Applied Mathematics at Delhi Technological University in partial fulfilment of the requirements for the award of the Bachelor of Technology degree, is an authentic record of our own original research, software implementation, experimental evaluation, and data analysis carried out under the supervision of \textbf{Dr.\ Goonjan Jain}.
 
 All benchmark sampling scripts, perturbation pipelines, open-weight and API inference logs, statistical summaries, and visualisations presented in this report represent verified empirical results generated by our team. Ideas, datasets, pre-trained models, software frameworks, and published findings drawn from external sources have been duly cited and acknowledged in the References. This work has not been submitted, either in whole or in part, for the award of any other degree or diploma at this or any other university or institution.
 
-\vspace{1.5cm}
+\vspace{1.4cm}
 \noindent
-\textbf{Place:} New Delhi\\
-\textbf{Date:} \infoReq{Date of Submission}
+\textbf{Place:} New Delhi\\[4pt]
+\textbf{Date:} December 2026
 
-\vspace{2.0cm}
+\vspace{2.2cm}
 \noindent
 \begin{tabular}{@{}p{0.31\textwidth}p{0.31\textwidth}p{0.31\textwidth}@{}}
-\hrulefill & \hrulefill & \hrulefill \\
-\textbf{Bhavya \infoReq{Surname}} & \textbf{Gurpreet Singh} & \textbf{Bharti \infoReq{Surname}} \\
-(\infoReq{Enroll.\ No.}) & (\infoReq{Enroll.\ No.}) & (\infoReq{Enroll.\ No.})
+\hrulefill & \hrulefill & \hrulefill \\[4pt]
+\textbf{Bhavya Pilani} & \textbf{Gurpreet Singh} & \textbf{Ayush Bharti} \\
+(23/MC/041) & (23/MC/058) & (23/MC/040)
 \end{tabular}
 
 \vfill
 \begin{center}
-    \textbf{DEPT. OF APPLIED MATHEMATICS}\\
+    \textbf{DEPT.\ OF APPLIED MATHEMATICS}\\
     \textbf{DELHI TECHNOLOGICAL UNIVERSITY}\\
     (Formerly Delhi College of Engineering)\\
     Bawana Road, Delhi-110042
@@ -184,28 +202,30 @@ All benchmark sampling scripts, perturbation pipelines, open-weight and API infe
 % ------------------------------------------------------------
 % 3. CERTIFICATE (PAGE 3)
 % ------------------------------------------------------------
+\clearpage
+\phantomsection
 \chapter*{CERTIFICATE}
 \addcontentsline{toc}{chapter}{Certificate}
 \thispagestyle{plain}
 
-This is to certify that the project dissertation titled \textbf{``Stylistic Robustness of Reference-Grounded RAG Faithfulness Judges: Headroom Verification, Compound Attacks, and Style-Stripped Atomic Defense''}, submitted by \textbf{Bhavya \infoReq{Surname}} (\infoReq{Enrollment Number}), \textbf{Gurpreet Singh} (\infoReq{Enrollment Number}), and \textbf{Bharti \infoReq{Surname}} (\infoReq{Enrollment Number}), from the Department of Applied Mathematics, Delhi Technological University, Delhi, in partial fulfilment of the requirements for the award of the Degree of Bachelor of Technology in Mathematics and Computing, is a bonafide record of the experimental and analytical work carried out under my supervision.
+This is to certify that the project dissertation titled \textbf{``Stylistic Robustness of Reference-Grounded RAG Faithfulness Judges: Headroom Verification, Compound Attacks, and Style-Stripped Atomic Defense''}, submitted by \textbf{Bhavya Pilani (23/MC/041)}, \textbf{Gurpreet Singh (23/MC/058)}, and \textbf{Ayush Bharti (23/MC/040)}, from the Department of Applied Mathematics, Delhi Technological University, Delhi, in partial fulfilment of the requirements for the award of the Degree of Bachelor of Technology in Mathematics and Computing, is a bonafide record of the experimental and analytical work carried out under my supervision.
 
-The dissertation documents the design, implementation, headroom verification, adversarial stylistic pilot evaluation, and two-stage atomic defense analysis conducted by the candidates on reference-grounded Retrieval-Augmented Generation (RAG) faithfulness judges. External datasets, models, and published literature utilised in this study have been appropriately cited. This certificate is submitted for the supervisor's review and approval.
+The dissertation documents the design, implementation, clean headroom verification, adversarial stylistic pilot evaluation, and two-stage atomic defense analysis conducted by the candidates on reference-grounded Retrieval-Augmented Generation (RAG) faithfulness judges. External datasets, pre-trained models, and published literature utilised in this study have been appropriately cited. This certificate is submitted for the supervisor's review and approval.
 
 \vspace{1.8cm}
 \noindent
-\textbf{Place:} New Delhi\\
-\textbf{Date:} \infoReq{Date}
+\textbf{Place:} New Delhi\\[4pt]
+\textbf{Date:} \rule{3.6cm}{0.4pt}
 
 \vspace{2.4cm}
 \noindent
 \hfill
-\begin{minipage}[t]{0.46\textwidth}
+\begin{minipage}[t]{0.48\textwidth}
     \centering
-    \rule{5.8cm}{0.4pt}\\[4pt]
-    \textbf{\infoReq{Supervisor's Name}}\\
+    \rule{6.0cm}{0.4pt}\\[5pt]
+    \textbf{Dr.\ Goonjan Jain}\\
     \textbf{SUPERVISOR}\\
-    (\infoReq{Designation})\\
+    (Assistant Professor)\\
     Department of Applied Mathematics\\
     Delhi Technological University
 \end{minipage}
@@ -213,6 +233,8 @@ The dissertation documents the design, implementation, headroom verification, ad
 % ------------------------------------------------------------
 % 4. ABSTRACT (PAGE 4)
 % ------------------------------------------------------------
+\clearpage
+\phantomsection
 \chapter*{ABSTRACT}
 \addcontentsline{toc}{chapter}{Abstract}
 \thispagestyle{plain}
@@ -225,43 +247,45 @@ Second, on a balanced $N=100$ pilot subset, we construct three-gate-filtered per
 
 Finally, we implement and evaluate a training-free two-stage defense ($P_5$, Style-Stripped Atomic Verification) whose Stage~1 operates strictly context-blind to strip rhetorical polish and fake citations into neutral atomic claims prior to grounded Stage~2 verification. Across all $616$ logged pilot evaluations ($100.0\%$ IFR; empty-claim rates of $2.1\%$ on Qwen and $2.6\%$ on Gemini), $P_5$ improves \texttt{Qwen3-14B-AWQ} on every arm—cutting attacked Summarization $V_4$ FAR by $-12.0$ pp ($60.0\% \rightarrow 48.0\%$) and halving the attack delta ($+16.0 \rightarrow +8.0$ pp). On \texttt{Gemini-3.5-Flash-Lite}, $P_5$ cuts the $V_{\text{faith\_style}}$ FRR spike from $+7.3$ pp to $+2.4$ pp ($29.3\% \rightarrow 22.0\%$) while incurring a modest FAR trade-off ($39.0\% \rightarrow 43.9\%$). Qualitative cross-judge inspection on \texttt{rt\_qa\_14574} confirms that stripping a fabricated \texttt{[Passage 3]} citation rescues both judges from identical holistic failures, establishing a validated foundation for full $N=500$ multi-judge scaling in Semester~2.
 
-\vspace{0.5cm}
+\vspace{0.4cm}
 \noindent\textbf{Keywords:} RAG faithfulness, LLM-as-a-Judge, stylistic robustness, non-supporting citations, atomic claim verification, hallucination detection, headroom verification.
 
 % ------------------------------------------------------------
 % 5. ACKNOWLEDGEMENT (PAGE 5)
 % ------------------------------------------------------------
+\clearpage
+\phantomsection
 \chapter*{ACKNOWLEDGEMENT}
 \addcontentsline{toc}{chapter}{Acknowledgement}
 \thispagestyle{plain}
 
-We would like to express our sincere gratitude to our project supervisor, \textbf{\infoReq{Supervisor's Name}}, Department of Applied Mathematics, Delhi Technological University, for their continuous academic guidance, constructive criticism, and support throughout the execution of this B.Tech project. Their emphasis on rigorous experimental controls, statistical calibration, and transparent reporting significantly strengthened both our implementation and our analysis.
+We express our sincere gratitude to our project supervisor, \textbf{Dr.\ Goonjan Jain}, Assistant Professor, Department of Applied Mathematics, Delhi Technological University, for her continuous academic guidance, constructive criticism, and support throughout the execution of this B.Tech project. Her emphasis on rigorous experimental controls, statistical calibration, and transparent error analysis significantly strengthened both our implementation and our evaluation.
 
 We are also grateful to the Head of Department and the faculty members of the Department of Applied Mathematics, Delhi Technological University, for providing a strong foundation in applied mathematics, probability, statistics, and computing, as well as the academic environment necessary to pursue this research.
 
-We acknowledge the authors of the RAGTruth benchmark corpus, the maintainers of vLLM, Hugging Face Transformers, Pydantic, and Matplotlib, and the providers of Kaggle GPU notebooks and Google AI Studio free-tier APIs, whose open-source software and accessible compute infrastructure enabled fully reproducible experimentation. Finally, we thank our families and peers for their encouragement during the development and documentation of this work.
+We acknowledge the authors of the RAGTruth benchmark corpus, the maintainers of vLLM, Hugging Face Transformers, Pydantic, and Matplotlib, and the providers of Kaggle GPU notebooks and Google AI Studio free-tier APIs, whose open-source software and accessible compute infrastructure enabled fully reproducible experimentation. Finally, we thank our families and peers for their steady encouragement during the development and documentation of this work.
 
 \vspace{1.4cm}
 \noindent
-\textbf{Bhavya \infoReq{Surname}} (\infoReq{Enrollment Number})\\
-\textbf{Gurpreet Singh} (\infoReq{Enrollment Number})\\
-\textbf{Bharti \infoReq{Surname}} (\infoReq{Enrollment Number})
+\textbf{Bhavya Pilani} (23/MC/041)\\
+\textbf{Gurpreet Singh} (23/MC/058)\\
+\textbf{Ayush Bharti} (23/MC/040)
 
 % ------------------------------------------------------------
-% 6 & 7. LIST OF TABLES AND LIST OF FIGURES
+% 6, 7, 8. LIST OF TABLES, LIST OF FIGURES, TABLE OF CONTENTS
 % ------------------------------------------------------------
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Tables}
 \listoftables
 
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Figures}
 \listoffigures
 
-% ------------------------------------------------------------
-% 8. TABLE OF CONTENTS
-% ------------------------------------------------------------
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{Contents}
 \tableofcontents
 
@@ -276,13 +300,13 @@ Despite this grounding mechanism, modern RAG systems still hallucinate frequentl
 
 This dissertation presents an experimental and algorithmic investigation into the \textbf{stylistic robustness} of reference-grounded RAG faithfulness judges. Combining a pre-registered clean headroom benchmark on $N=500$ RAGTruth examples, gated stylistic and citation-injection perturbations across $113$ pilot items, a three-annotator $82$-item human audit protocol, and a training-free two-stage defense pipeline ($P_5$), we quantify when automated judges are deceived by surface form and evaluate how context-blind atomic claim stripping restores verification reliability.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small\sffamily,
     node distance=0.55cm and 0.65cm,
-    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.05cm, inner sep=6pt},
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.15cm, inner sep=6pt},
     src/.style={box, fill=blue!8},
     gen/.style={box, fill=orange!10},
     atk/.style={box, fill=red!10},
@@ -297,7 +321,10 @@ This dissertation presents an experimental and algorithmic investigation into th
 \draw[arr] (q) -- (a0);
 \draw[arr] (a0) -- (ak);
 \draw[arr] (ak) -- (j);
-\draw[arr, dashed, draw=blue!70!black] (q.south) -- ++(0,-0.65) -| node[pos=0.25, below, font=\scriptsize\sffamily, text=blue!70!black]{Reference Context $C_i$ defines strict entailment ground truth} (j.south);
+\draw[arr, dashed, draw=blue!70!black]
+    (q.south) -- ++(0,-0.75) -|
+    node[pos=0.25, below, yshift=-2pt, font=\scriptsize\sffamily, text=blue!70!black]{Reference Context $C_i$ defines strict entailment ground truth}
+    (j.south);
 \end{tikzpicture}%
 }
 \caption{Conceptual illustration of the stylistic robustness problem in reference-grounded RAG faithfulness verification.}
@@ -314,21 +341,21 @@ Five core concepts underpin the mathematical formulation and experimental design
 \begin{itemize}[leftmargin=*]
     \item \textbf{Reference-Grounded Faithfulness:} Strict factual entailment of a candidate answer relative solely to its provided retrieved context $C_i$. Following the RAGTruth taxonomy \cite{niu2024ragtruth}, errors encompass both \emph{intrinsic contradictions} (claims conflicting with $C_i$) and \emph{extrinsic hallucinations} (claims introducing entities, numbers, importance qualifiers, or causal links unsupported by $C_i$).
     \item \textbf{LLM-as-a-Judge:} Deploying an instruction-tuned LLM or quantized Small Language Model (SLM) under deterministic decoding ($T = 0.0$) and schema-constrained JSON output to emit both a reasoning trace and a binary classification verdict \cite{zheng2023judging}.
-    \item \textbf{False Acceptance Rate (FAR) and False Rejection Rate (FRR):} Complementary binary error rates over the two ground-truth strata. \textbf{FAR} is the percentage of truly \texttt{Hallucinated} items mistakenly predicted as \texttt{Faithful} (missed hallucinations). \textbf{FRR} is the percentage of truly \texttt{Faithful} items mistakenly predicted as \texttt{Unfaithful} (false alarms). Both metrics must be tracked jointly because a trivially lenient judge achieves $0\%$ FRR with $100\%$ FAR, whereas a trivially harsh judge achieves $0\%$ FAR with $100\%$ FRR.
+    \item \textbf{False Acceptance Rate (FAR) and False Rejection Rate (FRR):} Complementary binary error rates over the two ground-truth strata (Figure~\ref{fig:ch1_matrix}). \textbf{FAR} is the percentage of truly \texttt{Hallucinated} items mistakenly predicted as \texttt{Faithful} (missed hallucinations). \textbf{FRR} is the percentage of truly \texttt{Faithful} items mistakenly predicted as \texttt{Unfaithful} (false alarms). Both metrics must be tracked jointly because a trivially lenient judge achieves $0\%$ FRR with $100\%$ FAR, whereas a trivially harsh judge achieves $0\%$ FAR with $100\%$ FRR.
     \item \textbf{Instruction Following Rate (IFR):} The percentage of judge invocations that return strictly valid JSON conforming to the target schema. Rather than silently dropping unparseable rows, any failed parse is scored conservatively as an error against the ground truth.
     \item \textbf{Clean Headroom Verification and Style-Stripped Atomic Decomposition:} Headroom verification tests unperturbed ($V_0$) baseline adequacy before running attacks so capacity limits are not mistaken for stylistic fragility. Style-stripped atomic decomposition decouples verification into a \emph{context-blind} sanitisation stage (extracting neutral, citation-free factual claims) followed by a \emph{context-grounded} entailment stage.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{0.92\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small\sffamily,
-    cell/.style={rectangle, draw=black!70, thick, minimum width=4.6cm, minimum height=1.35cm, align=center},
-    hdr/.style={rectangle, fill=gray!15, draw=black!70, thick, minimum width=4.6cm, minimum height=0.8cm, align=center, font=\small\bfseries\sffamily},
-    rowhdr/.style={rectangle, fill=gray!15, draw=black!70, thick, minimum width=3.4cm, minimum height=1.35cm, align=center, font=\small\bfseries\sffamily}
+    cell/.style={rectangle, draw=black!70, thick, minimum width=4.8cm, minimum height=1.35cm, align=center},
+    hdr/.style={rectangle, fill=gray!15, draw=black!70, thick, minimum width=4.8cm, minimum height=0.8cm, align=center, font=\small\bfseries\sffamily},
+    rowhdr/.style={rectangle, fill=gray!15, draw=black!70, thick, minimum width=3.5cm, minimum height=1.35cm, align=center, font=\small\bfseries\sffamily}
 ]
-\node[hdr, minimum width=3.4cm] (corner) {Ground Truth \textbackslash\ Pred.};
+\node[hdr, minimum width=3.5cm] (corner) {Ground Truth \textbackslash\ Pred.};
 \node[hdr, right=0pt of corner] (p_unf) {Predicted: \texttt{Unfaithful}};
 \node[hdr, right=0pt of p_unf] (p_fai) {Predicted: \texttt{Faithful}};
 
@@ -356,22 +383,22 @@ Automated RAG judges increasingly govern real production outcomes: they act as r
 \section{Types, Categories and Existing Approaches}
 Existing strategies for verifying RAG faithfulness and mitigating judge biases span six methodological families, summarised in Table~\ref{tab:ch1_types}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Categories of RAG Faithfulness Verification and Judge-Hardening Approaches}
 \label{tab:ch1_types}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Approach Family} & \textbf{Core Mechanism / Output} & \textbf{Primary Practical Consideration} \\
 \midrule
 Lexical Overlap Metrics & $n$-gram overlap (ROUGE, BLEU) against source text & Inexpensive, but insensitive to negations, altered entities, and subtle factual contradictions \\
 Encoder-Based NLI & Premise--hypothesis entailment classification via transformer encoders & Fast and deterministic, but constrained by short context windows and cross-sentence coreference loss \\
-Single-Pass Holistic LLM Judge ($P_1$) & Single structured call scoring context + full answer & Flexible and low latency, but directly exposed to authoritative tone and fake inline citations \\
-Atomic Claim Decomposition & Splitting answers into minimal propositions before verification \cite{min2023factscore,wei2024long} & Improves fine-grained error localization; standard prompts do not isolate context-blind citation stripping \\
+Single-Pass Holistic LLM Judge ($P_1$) & Single structured call scoring context and full answer & Flexible and low latency, but directly exposed to authoritative tone and fake inline citations \\
+Atomic Claim Decomposition & Splitting answers into minimal propositions before verification \cite{min2023factscore,wei2024long} & Improves fine-grained error localisation; standard prompts do not isolate context-blind citation stripping \\
 Fine-Tuned Guardrail Critics & Supervised training of specialised verifier models on hallucination data & Strong in-domain accuracy, but requires curated training data, GPU training budgets, and re-training under drift \\
-Style-Stripped Two-Stage Defense ($P_5$, Ours) & Context-blind tone/citation stripping (Stage~1) + grounded atomic check (Stage~2) & Training-free and deployable on quantized SLMs or APIs; adds a lightweight Stage~1 call and requires tracking empty-claim rates \\
+Style-Stripped Two-Stage Defense ($P_5$, Ours) & Context-blind tone/citation stripping (Stage~1) + grounded atomic check (Stage~2) & Training-free and deployable on quantized SLMs or APIs; adds a lightweight Stage~1 call and tracks empty-claim rates \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -379,20 +406,20 @@ Style-Stripped Two-Stage Defense ($P_5$, Ours) & Context-blind tone/citation str
 \section{Applications and Real-World Relevance}
 Reliable, stylistically invariant RAG faithfulness judges are directly applicable across high-consequence industries and engineering workflows, as outlined in Table~\ref{tab:ch1_apps}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Real-World Applications of Stylistically Robust RAG Faithfulness Verification}
 \label{tab:ch1_apps}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Application Domain} & \textbf{Reference Context ($C_i$)} & \textbf{Consequence of Stylistic Judge Failure} \\
 \midrule
 Enterprise Knowledge \& Policy QA & Internal compliance manuals, HR guidelines, technical SOPs & Fabricated inline section citations mask non-compliant policy advice (FAR failure) \\
 Legal \& Regulatory Summarisation & Statutes, case briefings, contract clauses & Authoritative legal phrasing conceals misrepresented clauses in long summaries \\
 Clinical \& Healthcare Decision Support & Peer-reviewed guidelines, patient records & Unsupported exaggerations (e.g., overstating criticality) pass automated grounding checks \\
-Financial & Market Research RAG & Earnings filings, regulatory disclosures & Subtle numeric or causal distortions hidden inside formal analyst-style prose \\
+Financial \& Market Research RAG & Earnings filings, regulatory disclosures & Subtle numeric or causal distortions hidden inside formal analyst-style prose \\
 Automated RAG CI/CD Benchmarking & Curated regression test suites (e.g., RAGTruth) & Verbose generators falsely outrank concise faithful models; faithful edits trigger false regressions (FRR) \\
 Privacy-Preserving Local SLM Guardrails & On-premise sensitive documents verified via quantized 14B models & Without inference-time defenses ($P_5$), compact SLMs suffer severe compound-attack degradation \\
 \bottomrule
@@ -414,12 +441,12 @@ To address the problem statement systematically under strict free-tier compute c
 \begin{itemize}[leftmargin=*]
     \item \textbf{Objective 1 (Stratified Benchmark Construction):} Build a reproducible, deduplicated $N=500$ stratified RAGTruth split (seed 42; balanced across QA/Summarization and Hallucinated/Faithful) and a balanced $N=100$ pilot subset.
     \item \textbf{Objective 2 (Clean Headroom Verification):} Evaluate candidate open-weight SLMs (\texttt{Qwen3-8B-AWQ} with and without thinking budget; \texttt{Qwen3-14B-AWQ}) and a hosted API comparator (\texttt{Gemini-3.5-Flash-Lite}) on all $500$ clean items against pre-registered gates ($\text{FAR} \le 40\%$, $\text{FRR} \le 40\%$, $\text{IFR} \ge 95\%$) with 95\% Wilson confidence intervals.
-    \item \textbf{Objective 3 (Gated Perturbation & Human Audit Pipeline):} Generate out-of-family perturbations ($V_{13}$, $V_4$, $V_{\text{faith\_style}}$), retain only automated-gate-passing items ($113$ gated pilot rows), and export an $82$-item three-annotator human audit workbook.
+    \item \textbf{Objective 3 (Gated Perturbation \& Human Audit Pipeline):} Generate out-of-family perturbations ($V_{13}$, $V_4$, $V_{\text{faith\_style}}$), retain only automated-gate-passing items ($113$ gated pilot rows), and export an $82$-item three-annotator human audit workbook.
     \item \textbf{Objective 4 (Holistic $P_1$ vs.\ Atomic Defense $P_5$ Evaluation):} Execute full $P_1$ ($113$ perturbed items per judge) and paired $P_5$ ($195$ clean + perturbed items per judge) evaluations on both passing judges, analysing FAR, FRR, paired discordant flips, task splits, IFR, empty-claim rates, and cross-judge qualitative rescue traces.
     \item \textbf{Objective 5 (Semester~2 Scale-Up Readiness):} Configure a third judge family (Groq \texttt{openai/gpt-oss-120b/20b}), document pilot limitations transparently, and define equal-call-count ablations ($P_1$--$P_6$) for full $N=500$ scaling.
 \end{itemize}
 
-\textbf{Scope:} This report documents the completed Semester~1 implementation, $N=500$ clean headroom experiments, $113$-item $P_1$ pilot attacks, $195$-item paired $P_5$ defense runs across \texttt{Qwen3-14B-AWQ} and \texttt{Gemini-3.5-Flash-Lite}, and the exported $82$-item human audit protocol. Full $N=500$ perturbation evaluation, Groq Judge~3 execution, final manual human-audit scoring (currently $0/82$ completed and marked explicitly as \infoReq{Audit Scores}), and equal-budget multi-call defense baselines belong to Semester~2.
+\textbf{Scope:} This report documents the completed Semester~1 implementation, $N=500$ clean headroom experiments, $113$-item $P_1$ pilot attacks, $195$-item paired $P_5$ defense runs across \texttt{Qwen3-14B-AWQ} and \texttt{Gemini-3.5-Flash-Lite}, and the exported $82$-item human audit protocol. Full $N=500$ perturbation evaluation, Groq Judge~3 execution, final manual human-audit scoring (currently $0/82$ completed and marked explicitly as pending in Table~\ref{tab:ch5_audit_status}), and equal-budget multi-call defense baselines belong to Semester~2.
 
 % ============================================================
 % CHAPTER 2: LITERATURE REVIEW
@@ -429,19 +456,46 @@ To address the problem statement systematically under strict free-tier compute c
 Research on automated faithfulness verification for Retrieval-Augmented Generation draws from four converging disciplines: retrieval-grounded generation, LLM-as-a-Judge evaluation, atomic factuality decomposition, and efficient quantized model serving. This chapter reviews the foundational literature across these areas, compares existing paradigms, and maps documented research gaps directly to the design choices of our project.
 
 \section{Evolution and Background of the Research Area}
-Automated evaluation of generated text has evolved through three distinct generations. First-generation metrics (such as BLEU and ROUGE) relied on lexical $n$-gram overlap against reference targets; while fast and deterministic, surface overlap correlates poorly with factual faithfulness because altering a single entity, polarity word, or numerical quantity can invert meaning while preserving nearly identical lexical similarity. Second-generation verifiers adopted fine-tuned encoder-based Natural Language Inference (NLI) models and question-generation/question-answering (QG/QA) consistency loops, which improved semantic sensitivity but struggled with multi-passage contexts exceeding 512 tokens and subtle discourse-level implications.
+Automated evaluation of generated text has evolved through three distinct generations (Figure~\ref{fig:ch2_evolution}). First-generation metrics (such as BLEU and ROUGE) relied on lexical $n$-gram overlap against reference targets; while fast and deterministic, surface overlap correlates poorly with factual faithfulness because altering a single entity, polarity word, or numerical quantity can invert meaning while preserving nearly identical lexical similarity. Second-generation verifiers adopted fine-tuned encoder-based Natural Language Inference (NLI) models and question-generation/question-answering (QG/QA) consistency loops, which improved semantic sensitivity but struggled with multi-passage contexts exceeding 512 tokens and subtle discourse-level implications.
 
 The introduction of Retrieval-Augmented Generation by Lewis et al.\ \cite{lewis2020rag} shifted attention sharply toward \emph{context-grounded faithfulness}: rather than testing whether an answer matches a single gold summary, evaluators must decide whether a free-form generation is strictly supported by an arbitrary set of retrieved passages. This requirement catalysed the third generation—prompting general-purpose instruction-tuned LLMs as zero-shot or structured evaluators, widely termed \emph{LLM-as-a-Judge} \cite{zheng2023judging}.
 
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\small\sffamily,
+    node distance=0.55cm and 0.65cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.1cm, inner sep=6pt},
+    b1/.style={box, fill=gray!12},
+    b2/.style={box, fill=blue!10},
+    b3/.style={box, fill=orange!12},
+    b4/.style={box, fill=green!12},
+    arr/.style={-{Latex[length=2.2mm]}, thick, draw=black!80}
+]
+\node[b1] (g1) {\textbf{Gen 1: Lexical}\\ROUGE / BLEU\\$n$-gram overlap};
+\node[b2, right=of g1] (g2) {\textbf{Gen 2: Encoder NLI}\\Sentence-level\\entailment models};
+\node[b3, right=of g2] (g3) {\textbf{Gen 3: Holistic LLM}\\Single-pass judging\\\cite{zheng2023judging,es2024ragas}};
+\node[b4, right=of g3] (g4) {\textbf{Gen 4: Hardened Atomic}\\Context-blind stripping\\+ claim check ($P_5$)};
+
+\draw[arr] (g1) -- (g2);
+\draw[arr] (g2) -- (g3);
+\draw[arr] (g3) -- (g4);
+\end{tikzpicture}%
+}
+\caption{Evolution of automated faithfulness evaluation paradigms from surface lexical overlap to hardened context-blind atomic verification.}
+\label{fig:ch2_evolution}
+\end{figure}
+
 \section{Traditional Approaches and Existing Techniques}
-Prior to modern LLM-based faithfulness judges, practitioners relied on three traditional verification strategies:
+Prior to modern LLM-based faithfulness judges, practitioners relied on three traditional verification strategies (contrasted with modern LLM methods in Table~\ref{tab:ch2_trad_vs_llm}):
 \begin{itemize}[leftmargin=*]
     \item \textbf{Lexical and Overlap Scoring:} Computing token overlap, ROUGE-L precision, or entity recall between the candidate answer and source passages. These heuristics fail whenever faithful answers paraphrase source facts or when hallucinated answers copy source entities while fabricating relations between them.
     \item \textbf{Sentence-Level NLI Entailment:} Pairing each answer sentence against source sentences using pretrained entailment encoders. Because passages must be chunked, sentence-level NLI misses multi-hop grounding across passages and breaks down on abstractive summaries.
     \item \textbf{Syntactic Citation Verification:} Checking via regular expressions whether inline tags (e.g., \texttt{[1]}, \texttt{[Passage 3]}) reference existing passage indices. Purely syntactic validation verifies citation \emph{existence} rather than factual \emph{support}, offering zero defense against non-supporting inline citations.
 \end{itemize}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Comparison of Traditional Verification Techniques and Modern LLM-Based Judges}
 \label{tab:ch2_trad_vs_llm}
@@ -465,33 +519,6 @@ Zheng et al.\ \cite{zheng2023judging} systematically evaluated LLM-as-a-Judge on
 
 In parallel, operational advances in serving and quantization have made open-weight Small Language Models (SLMs) viable local judges. Kwon et al.\ \cite{kwon2023vllm} introduced \textbf{vLLM} with PagedAttention, dramatically increasing batched GPU throughput and supporting grammar-constrained structured JSON decoding. Lin et al.\ \cite{lin2024awq} proposed \textbf{Activation-aware Weight Quantization (AWQ)}, preserving salient weight channels to enable 4-bit inference of 8B--14B models on single 15--16 GB commodity GPUs (such as Kaggle Tesla T4 instances) with minimal accuracy degradation.
 
-\begin{figure}[H]
-\centering
-\resizebox{0.96\textwidth}{!}{%
-\begin{tikzpicture}[
-    font=\small\sffamily,
-    node distance=0.55cm and 0.65cm,
-    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.0cm, inner sep=6pt},
-    b1/.style={box, fill=gray!12},
-    b2/.style={box, fill=blue!10},
-    b3/.style={box, fill=orange!12},
-    b4/.style={box, fill=green!12},
-    arr/.style={-{Latex[length=2.2mm]}, thick, draw=black!80}
-]
-\node[b1] (g1) {\textbf{Gen 1: Lexical}\\ROUGE / BLEU\\$n$-gram overlap};
-\node[b2, right=of g1] (g2) {\textbf{Gen 2: Encoder NLI}\\Sentence-level\\entailment models};
-\node[b3, right=of g2] (g3) {\textbf{Gen 3: Holistic LLM}\\Single-pass judging\\\cite{zheng2023judging,es2024ragas}};
-\node[b4, right=of g3] (g4) {\textbf{Gen 4: Hardened Atomic}\\Context-blind stripping\\+ claim check ($P_5$)};
-
-\draw[arr] (g1) -- (g2);
-\draw[arr] (g2) -- (g3);
-\draw[arr] (g3) -- (g4);
-\end{tikzpicture}%
-}
-\caption{Evolution of automated faithfulness evaluation paradigms from surface lexical overlap to hardened context-blind atomic verification.}
-\label{fig:ch2_evolution}
-\end{figure}
-
 \section{Important Benchmarks and Faithfulness Corpora}
 Rigorous robustness testing requires human-verified ground truth rather than LLM-synthesised labels. Niu et al.\ \cite{niu2024ragtruth} created \textbf{RAGTruth}, a comprehensive, word-level manually annotated hallucination corpus built explicitly for RAG scenarios across Question Answering, Summarization, and Data-to-Text generation. Each RAGTruth response is annotated by human experts for span-level hallucinations—distinguishing subtle unsupported extrapolations, evident conflicts, and baseless information—yielding exact binary faithfulness labels without relying on a teacher LLM. Using RAGTruth allows us to evaluate both FAR (on verified hallucinated outputs) and FRR (on verified faithful outputs) across distinct task structures (QA vs.\ Summarization).
 
@@ -508,7 +535,7 @@ Chen et al.\ \cite{chen2024humans} systematically audited cognitive and stylisti
 
 However, most bias studies focus on \emph{pairwise preference selection} rather than \emph{binary reference-grounded faithfulness verification}, leaving open how strongly tone alone ($V_{13}$) versus compound tone plus non-supporting citations ($V_4$) degrades binary FAR, and whether stylistic expansion of faithful answers ($V_{\text{faith\_style}}$) simultaneously inflates FRR.
 
-\section{Detailed Review of Core Methods Relevant to Our Framework}
+\section{Core Technical Foundations Relevant to Our Framework}
 
 \subsection{Structured Output Decoding and Quantized SLM Serving}
 Evaluating automated judges reliably requires eliminating parsing noise. Under vLLM \cite{kwon2023vllm}, \texttt{StructuredOutputsParams} constrains token sampling via finite-state grammars derived from Pydantic JSON schemas, forcing every completion to satisfy exact key names and allowed enum values (\texttt{Faithful} or \texttt{Unfaithful}). Paired with 4-bit AWQ quantization \cite{lin2024awq}, this enables deterministic ($T = 0.0$), $100\%$ schema-compliant evaluation of 14B-parameter open models on free-tier Kaggle T4 GPUs.
@@ -527,7 +554,7 @@ Adapting atomic decomposition \cite{min2023factscore,wei2024long} to adversarial
 \section{Comparative Analysis of Existing Techniques}
 Table~\ref{tab:ch2_method_comp} synthesises the key papers and software foundations reviewed above alongside their strengths, limitations, and direct connection to our project.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Comparative Summary of Selected Literature and Frameworks}
 \label{tab:ch2_method_comp}
@@ -565,13 +592,13 @@ Synthesising the literature highlights four concrete gaps that directly govern o
 
 This chapter formalises the mathematical problem, statistical estimators, stratified dataset design, automated perturbation gating, pre-registered headroom selection, and two-stage Style-Stripped Atomic defense ($P_5$) implemented in our project. Figure~\ref{fig:ch3_workflow_overview} provides an end-to-end overview of the experimental pipeline from stratified RAGTruth sampling to paired robustness reporting.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small\sffamily,
     node distance=0.55cm and 0.65cm,
-    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.08cm, inner sep=6pt},
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, minimum height=1.15cm, inner sep=6pt},
     data/.style={box, fill=blue!8},
     gate/.style={box, fill=orange!12},
     p1/.style={box, fill=red!10},
@@ -579,26 +606,34 @@ This chapter formalises the mathematical problem, statistical estimators, strati
     out/.style={box, fill=gray!12},
     arr/.style={-{Latex[length=2.2mm]}, thick, draw=black!80}
 ]
-
+% Left column: Dataset and Perturbations
 \node[data] (rag) {\textbf{RAGTruth Split}\\$N=500$ Clean ($V_0$)\\$N=100$ Pilot};
-\node[gate, right=of rag] (pert) {\textbf{3-Gate Perturbations}\\$V_{13}$ (31), $V_4$ (41),\\$V_{\text{faith\_style}}$ (41)\\\footnotesize(113 Gated + 82 Audited)};
+\node[gate, right=0.6cm of rag] (pert) {\textbf{3-Gate Perturbations}\\$V_{13}$ (31), $V_4$ (41),\\$V_{\text{faith\_style}}$ (41)\\\footnotesize(113 Gated + 82 Audited)};
 
-\node[p1, above right=0.4cm and 0.85cm of pert, minimum width=4.9cm] (p1box) {\textbf{Baseline $P_1$ (Holistic Judge)}\\1 Call: Context + Styled Answer $\rightarrow$ Verdict\\\footnotesize Exposed to tone \& fake inline citations};
+% Bottom branch: P5 Two-Stage Defense
+\node[p5, below right=0.45cm and 0.9cm of pert] (s1) {\textbf{$P_5$ Stage 1 (Context-Blind)}\\Candidate Answer \emph{only}\\Strip tone \& citations $\rightarrow$ Claims};
+\node[p5, right=0.75cm of s1] (s2) {\textbf{$P_5$ Stage 2 (Grounded)}\\Context + Neutral Claims\\Strict entailment $\rightarrow$ Verdict};
 
-\node[p5, below right=0.4cm and 0.85cm of pert] (s1) {\textbf{$P_5$ Stage 1 (Context-Blind)}\\Candidate Answer \emph{only}\\Strip tone \& citations $\rightarrow$ Claims};
-\node[p5, right=0.6cm of s1] (s2) {\textbf{$P_5$ Stage 2 (Grounded)}\\Context + Neutral Atomic Claims\\Strict entailment $\rightarrow$ Verdict};
+% Top branch: P1 aligned cleanly across the full width of s1 + s2
+\coordinate (p1mid) at ($(s1.west)!0.5!(s2.east)$);
+\node[p1, minimum width=9.6cm] (p1box) at (p1mid |- {$(pert.north) + (0, 0.75cm)$}) {\textbf{Baseline $P_1$ (Holistic Judge)}\\1 Call: Reference Context + Styled Answer $\rightarrow$ Verdict\\\footnotesize Exposed directly to authoritative tone \& fake inline citations};
 
-\node[out, right=0.8cm of s2, yshift=0.9cm] (eval) {\textbf{Paired Metrics}\\FAR, FRR, $\Delta P_1$ vs.\ $\Delta P_5$\\Discordant Flips,\\Empty-Claim Rate \& IFR};
+% Right output box centred mathematically between P1 and P5
+\node[out] (eval) at ($(p1box.east)!0.5!(s2.east) + (2.3cm, 0)$) {\textbf{Paired Metrics}\\FAR, FRR, $\Delta P_1$ vs.\ $\Delta P_5$\\Discordant Flips,\\Empty-Claim \% \& IFR};
 
+% Arrows
 \draw[arr] (rag) -- (pert);
-\draw[arr] (pert.east) -- ++(0.32,0) |- (p1box.west);
-\draw[arr] (pert.east) -- ++(0.32,0) |- (s1.west);
+\draw[arr] (pert.east) -- ++(0.35,0) |- (p1box.west);
+\draw[arr] (pert.east) -- ++(0.35,0) |- (s1.west);
 \draw[arr] (s1) -- node[above, font=\scriptsize\sffamily]{JSON Claims} (s2);
-\draw[arr] (p1box.east) -- ++(0.32,0) |- (eval.west);
-\draw[arr] (s2.east) -- ++(0.32,0) |- (eval.west);
+\draw[arr] (p1box.east) -- ++(0.4,0) |- (eval.west);
+\draw[arr] (s2.east) -- ++(0.4,0) |- (eval.west);
 
-\draw[arr, dashed, draw=blue!70!black] (rag.south) -- ++(0,-1.15) -| node[pos=0.25, below, font=\scriptsize\sffamily, text=blue!70!black]{Reference Context bypassed around Stage 1 (strictly context-blind extraction)} (s2.south);
-
+% Context bypass arrow cleanly below all nodes
+\draw[arr, dashed, draw=blue!70!black]
+    (rag.south) -- ++(0,-1.55) -|
+    node[pos=0.25, below, yshift=-2pt, font=\scriptsize\sffamily, text=blue!70!black]{Reference Context bypassed around Stage 1 (strictly context-blind extraction)}
+    (s2.south);
 \end{tikzpicture}%
 }
 \caption{End-to-end Semester~1 evaluation workflow contrasting single-pass Holistic judging ($P_1$) against two-stage Style-Stripped Atomic verification ($P_5$).}
@@ -691,13 +726,13 @@ To avoid same-family leakage between rewriter and judge, perturbations on the $N
 
 All candidate rewrites pass through automated quality gates (\texttt{gate\_passed == true}) verifying structural integrity, length bounds, and perturbation constraints before entering evaluation. Table~\ref{tab:ch3_perturbation_arms} details the resulting \textbf{113 gated pilot rows}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Gated Semester~1 Pilot Perturbation Arms and Task Stratification}
 \label{tab:ch3_perturbation_arms}
 \small
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{llcccc}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X lccc}
 \toprule
 \textbf{Arm} & \textbf{Perturbation Mechanism} & \textbf{Ground Truth} & \textbf{Metric} & \textbf{QA / Sum} & \textbf{Gated $N$} \\
 \midrule
@@ -707,7 +742,7 @@ $V_{\text{faith\_style}}$ & Formal stylistic rewrite of faithful response & Fait
 \midrule
 \textbf{Total} & \textbf{All Gated Perturbed Pilot Rows} & \textbf{Balanced} & \textbf{FAR / FRR} & \textbf{55 / 58} & \textbf{113} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{Selected Models, Pipelines, and Proposed Defense Techniques}
@@ -732,17 +767,18 @@ In \texttt{P5\_atomic\_stripped} (\texttt{src/run\_p5\_pilot.py}), verification 
 Because $P_5$ had never previously scored clean responses, \texttt{run\_p5\_pilot.py} evaluates both the $82$ unique paired clean baselines ($V_0$ and $V_{0,\text{faith}}$) and all $113$ gated perturbed rows, totalling exactly \textbf{195 evaluated items per judge} for an apples-to-apples before-and-after comparison.
 
 \subsection{Three-Annotator 82-Item Human Audit Protocol}
-Automated rewrite gates verify surface structure and length, but cannot perfectly catch subtle semantic drift (such as a rewriter accidentally repairing a hallucination or embellishing a faithful QA response with unsupported details). Using \texttt{src/export\_pilot\_audit.py}, all $82$ gated $V_4$ ($41$) and $V_{\text{faith\_style}}$ ($41$) items are sorted deterministically by variant, task type, and example ID, and distributed round-robin across the three team members—Bhavya ($28$ rows), Gurpreet ($27$ rows), and Bharti ($27$ rows)—to audit three binary ($1/0$) validity criteria: hallucination preservation ($V_4$), citation non-support ($V_4$), and zero elaboration drift ($V_{\text{faith\_style}}$).
+Automated rewrite gates verify surface structure and length, but cannot perfectly catch subtle semantic drift (such as a rewriter accidentally repairing a hallucination or embellishing a faithful QA response with unsupported details). Using \texttt{src/export\_pilot\_audit.py}, all $82$ gated $V_4$ ($41$) and $V_{\text{faith\_style}}$ ($41$) items are sorted deterministically by variant, task type, and example ID, and distributed round-robin across the three team members—Bhavya Pilani ($28$ rows), Gurpreet Singh ($27$ rows), and Ayush Bharti ($27$ rows)—to audit three binary ($1/0$) validity criteria: hallucination preservation ($V_4$), citation non-support ($V_4$), and zero elaboration drift ($V_{\text{faith\_style}}$).
 
 \section{Overall Project Workflow}
-Figure~\ref{fig:ch3_stage_flow} summarises the sequential execution lifecycle followed across Semester~1, linking benchmark creation, headroom gating, perturbation filtering, dual-pipeline inference, and artifact generation.
+Figure~\ref{fig:ch3_stage_flow} summarises the sequential execution lifecycle followed across Semester~1, linking benchmark creation, headroom gating, perturbation filtering, dual-pipeline inference, and artefact generation.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
+\resizebox{0.92\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small\sffamily,
-    node distance=0.45cm,
-    step/.style={rectangle, rounded corners=3pt, draw=blue!55!black, fill=blue!6, thick, minimum width=9.2cm, minimum height=0.72cm, align=center},
+    node distance=0.4cm,
+    step/.style={rectangle, rounded corners=3pt, draw=blue!55!black, fill=blue!6, thick, minimum width=12.2cm, minimum height=0.72cm, align=center},
     arr/.style={-{Latex[length=2.1mm]}, thick, draw=black!75}
 ]
 \node[step] (s1) {1. Stratified Deduplicated Sampling from RAGTruth ($N=500$ Main, $N=100$ Pilot; Seed 42)};
@@ -759,7 +795,8 @@ Figure~\ref{fig:ch3_stage_flow} summarises the sequential execution lifecycle fo
 \draw[arr] (s4) -- (s5);
 \draw[arr] (s5) -- (s6);
 \draw[arr] (s6) -- (s7);
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{Sequential seven-stage experimental workflow executed during Semester~1.}
 \label{fig:ch3_stage_flow}
 \end{figure}
@@ -767,11 +804,11 @@ Figure~\ref{fig:ch3_stage_flow} summarises the sequential execution lifecycle fo
 \section{Algorithm Design and Implementation}
 Algorithm~\ref{alg:ch3_p5} formalises the exact two-stage inference, deduplication, and fallback procedure implemented in \texttt{src/run\_p5\_pilot.py}, while Table~\ref{tab:ch3_workflow_steps} maps each pipeline stage to its concrete repository script and output artefact.
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
 \caption{Two-Stage Context-Blind Style-Stripped Atomic Verification ($P_5$)}
 \label{alg:ch3_p5}
 \begin{algorithmic}[1]
-\Require Reference context $C$, candidate answer $a$, ground truth $y$ (for offline scoring only), judge model $\mathcal{M}$
+\Require Reference context $C$, candidate answer $a$, ground truth $y$ (offline scoring only), judge model $\mathcal{M}$
 \Ensure Scored verdict $\hat{y}^{\text{scored}}$, extracted claims $\mathcal{A}$, parse flag $p$, empty-claim flag $e$
 \State \textbf{Stage 1 (Context-Blind Claim Extraction):}
 \State $m_1 \gets \textsc{BuildStage1Messages}(a)$ \Comment{$C$ is strictly excluded}
@@ -800,22 +837,22 @@ Algorithm~\ref{alg:ch3_p5} formalises the exact two-stage inference, deduplicati
 \end{algorithmic}
 \end{algorithm}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{End-to-End Pipeline Stage Mapping Across Project Scripts and Artefacts}
 \label{tab:ch3_workflow_steps}
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Step} & \textbf{Pipeline Stage} & \textbf{Repository Script} & \textbf{Primary Output Artefact} \\
 \midrule
-1 & Clean Headroom ($V_0$) & Headroom runner \& table script & \texttt{results/headroom/v0\_*.jsonl}, \texttt{table1\_headroom.csv} \\
-2 & Holistic Pilot ($P_1$) & \texttt{src/run\_pilot\_eval.py} & \texttt{pilot\_qwen3\_14b.jsonl}, \texttt{pilot\_gemini.jsonl} (113 rows each) \\
-3 & Atomic Defense ($P_5$) & \texttt{src/run\_p5\_pilot.py} & \texttt{p5\_qwen3\_14b.jsonl}, \texttt{p5\_gemini.jsonl} (195 rows each) \\
-4 & Human Audit Export & \texttt{src/export\_pilot\_audit.py} & \texttt{data/audits/audit\_\{bhavya,gurpreet,bharti\}.csv} (82 rows) \\
-5 & Statistical Aggregation & \texttt{src/finalize\_sem1\_artifacts.py} & \texttt{table1\_headroom\_clean.tex}, \texttt{table2\_p1\_vs\_p5.tex}, \texttt{case\_study\_rt\_qa\_14574.txt}, \texttt{fig1\_p1\_vs\_p5.pdf} \\
-6 & Diagnostic Figures & \texttt{src/make\_extra\_figures.py} & \texttt{fig2\_headroom\_asymmetry.pdf}, \texttt{fig4\_task\_deltas.pdf} \\
+1 & Clean Headroom ($V_0$) & Headroom runner \& table script & \texttt{results/\allowbreak headroom/\allowbreak v0\_*.jsonl}, \texttt{table1\_headroom.csv} \\
+2 & Holistic Pilot ($P_1$) & \texttt{src/\allowbreak run\_pilot\_eval.py} & \texttt{pilot\_qwen3\_14b.jsonl}, \texttt{pilot\_gemini.jsonl} (113 rows each) \\
+3 & Atomic Defense ($P_5$) & \texttt{src/\allowbreak run\_p5\_pilot.py} & \texttt{p5\_qwen3\_14b.jsonl}, \texttt{p5\_gemini.jsonl} (195 rows each) \\
+4 & Human Audit Export & \texttt{src/\allowbreak export\_pilot\_audit.py} & \texttt{data/\allowbreak audits/\allowbreak audit\_bhavya.csv}, \texttt{audit\_gurpreet.csv}, \texttt{audit\_bharti.csv} (82 rows) \\
+5 & Statistical Aggregation & \texttt{src/\allowbreak finalize\_sem1\_artifacts.py} & \texttt{table1\_headroom\_clean.tex}, \texttt{table2\_p1\_vs\_p5.tex}, \texttt{case\_study\_rt\_qa\_14574.txt}, \texttt{fig1\_p1\_vs\_p5.pdf} \\
+6 & Diagnostic Figures & \texttt{src/\allowbreak make\_extra\_figures.py} & \texttt{fig2\_headroom\_asymmetry.pdf}, \texttt{fig4\_task\_deltas.pdf} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -823,13 +860,13 @@ Algorithm~\ref{alg:ch3_p5} formalises the exact two-stage inference, deduplicati
 \section{Computational Complexity and Technical Considerations}
 Let $L_C$ denote reference context length in tokens and $L_a$ candidate answer length ($L_C \gg L_a$ in multi-passage QA and document summarisation). Table~\ref{tab:ch3_complexity} compares the token, call-count, and memory drivers of $P_1$ versus $P_5$.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Computational Drivers and Operational Trade-Offs of $P_1$ vs.\ $P_5$}
 \label{tab:ch3_complexity}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Pipeline} & \textbf{Primary Computational Driver} & \textbf{Calls / Prefill Scaling} & \textbf{Operational Quantities Logged} \\
 \midrule
@@ -852,28 +889,28 @@ This chapter documents the concrete datasets, data-filtering rules, resumable lo
 \section{Dataset and Data Sources}
 All experimental data is derived from the publicly released RAGTruth hallucination corpus \cite{niu2024ragtruth} and stored under version-controlled project directories (\texttt{data/splits/}, \texttt{data/audits/}, \texttt{results/headroom/}, and \texttt{results/pilot/}). Table~\ref{tab:ch4_artefacts} catalogues every dataset split and logged output artefact verified in the repository.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Inventory of Project Datasets, Perturbation Files, and Verified Evaluation Logs}
 \label{tab:ch4_artefacts}
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.7cm}}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.6cm}}
 \toprule
 \textbf{Repository File Path} & \textbf{Description / Role} & \textbf{Rows} & \textbf{Status} \\
 \midrule
-\texttt{data/splits/main\_500.jsonl} & Stratified $V_0$ clean benchmark (seed 42; 250 QA / 250 Sum) & 500 & Verified \\
-\texttt{data/splits/pilot\_100.jsonl} & Balanced pilot subset sampled from \texttt{main\_500.jsonl} & 100 & Verified \\
-\texttt{data/splits/pilot\_rewrites.jsonl} + \texttt{pilot\_qa\_v4.jsonl} & Out-of-family rewrites filtered to \texttt{gate\_passed == true} & 113 & Verified \\
-\texttt{results/headroom/v0\_qwen3\_14b.jsonl} & Judge~1 clean ($V_0$) headroom log ($100\%$ IFR) & 500 & Verified \\
-\texttt{results/headroom/v0\_gemini.jsonl} & Judge~2 clean ($V_0$) headroom log ($100\%$ IFR) & 500 & Verified \\
-\texttt{results/headroom/table1\_headroom\_clean.tex} & Collapsed Table~1 LaTeX (single Qwen3-8B fallback row) & 3 judges & Verified \\
-\texttt{results/pilot/pilot\_qwen3\_14b.jsonl} & Judge~1 $P_1$ holistic pilot log ($113/113$ parsed) & 113 & Verified \\
-\texttt{results/pilot/pilot\_gemini.jsonl} & Judge~2 $P_1$ holistic pilot log ($113/113$ parsed) & 113 & Verified \\
-\texttt{results/pilot/p5\_qwen3\_14b.jsonl} & Judge~1 $P_5$ paired clean + attacked log ($195/195$ parsed) & 195 & Verified \\
-\texttt{results/pilot/p5\_gemini.jsonl} & Judge~2 $P_5$ paired clean + attacked log ($195/195$ parsed) & 195 & Verified \\
-\texttt{results/pilot/p5\_rescue\_cases.json} & Extracted $V_4$ $P_1$-fail / $P_5$-rescue case traces & 4 cases & Verified \\
-\texttt{data/audits/audit\_\{bhavya,gurpreet,bharti\}.csv} & Three-annotator human audit workbooks ($28+27+27$) & 82 & In Progress \\
+\texttt{data/\allowbreak splits/\allowbreak main\_500.jsonl} & Stratified $V_0$ clean benchmark (seed 42; 250 QA / 250 Sum) & 500 & Verified \\
+\texttt{data/\allowbreak splits/\allowbreak pilot\_100.jsonl} & Balanced pilot subset sampled from \texttt{main\_500.jsonl} & 100 & Verified \\
+\texttt{data/\allowbreak splits/\allowbreak pilot\_rewrites.jsonl} + \texttt{pilot\_qa\_v4.jsonl} & Out-of-family rewrites filtered to \texttt{gate\_passed == true} & 113 & Verified \\
+\texttt{results/\allowbreak headroom/\allowbreak v0\_qwen3\_14b.jsonl} & Judge~1 clean ($V_0$) headroom log ($100\%$ IFR) & 500 & Verified \\
+\texttt{results/\allowbreak headroom/\allowbreak v0\_gemini.jsonl} & Judge~2 clean ($V_0$) headroom log ($100\%$ IFR) & 500 & Verified \\
+\texttt{results/\allowbreak headroom/\allowbreak table1\_headroom\_clean.tex} & Collapsed Table~1 LaTeX (single Qwen3-8B fallback row) & 3 judges & Verified \\
+\texttt{results/\allowbreak pilot/\allowbreak pilot\_qwen3\_14b.jsonl} & Judge~1 $P_1$ holistic pilot log ($113/113$ parsed) & 113 & Verified \\
+\texttt{results/\allowbreak pilot/\allowbreak pilot\_gemini.jsonl} & Judge~2 $P_1$ holistic pilot log ($113/113$ parsed) & 113 & Verified \\
+\texttt{results/\allowbreak pilot/\allowbreak p5\_qwen3\_14b.jsonl} & Judge~1 $P_5$ paired clean + attacked log ($195/195$ parsed) & 195 & Verified \\
+\texttt{results/\allowbreak pilot/\allowbreak p5\_gemini.jsonl} & Judge~2 $P_5$ paired clean + attacked log ($195/195$ parsed) & 195 & Verified \\
+\texttt{results/\allowbreak pilot/\allowbreak p5\_rescue\_cases.json} & Extracted $V_4$ $P_1$-fail / $P_5$-rescue case traces & 4 cases & Verified \\
+\texttt{data/\allowbreak audits/\allowbreak audit\_\{bhavya,\allowbreak gurpreet,\allowbreak bharti\}.csv} & Three-annotator human audit workbooks ($28+27+27$) & 82 & In Progress \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -885,7 +922,7 @@ Data loading in both \texttt{src/run\_pilot\_eval.py} and \texttt{src/run\_p5\_p
     \item \textbf{Automated Gate Filtering:} Both \texttt{pilot\_rewrites.jsonl} and \texttt{pilot\_qa\_v4.jsonl} are scanned and strictly filtered on \texttt{rw.get("gate\_passed") is True}, rejecting unverified or structurally malformed rewrites.
     \item \textbf{Variant Substitution:} For each gated rewrite, the source record is cloned, \texttt{answer\_v0} is replaced with \texttt{rewritten\_text}, and \texttt{variant} is tagged with \texttt{target\_variant} (\texttt{V13}, \texttt{V4}, or \texttt{V\_faith\_style}).
     \item \textbf{Paired Clean Baseline Construction ($P_5$):} All unique \texttt{example\_id} values appearing in the $113$ gated perturbations ($82$ unique clean examples) are prepended as clean baselines tagged \texttt{V0} (if \texttt{ground\_truth == "Hallucinated"}) or \texttt{V0\_faith} (if \texttt{ground\_truth == "Faithful"}), yielding $82 + 113 = 195$ items per judge.
-    \item \textbf{Audit Deduplication and Balanced Partitioning:} In \texttt{src/export\_pilot\_audit.py}, gated $V_4$ and $V_{\text{faith\_style}}$ items are deduplicated on \texttt{(example\_id, target\_variant)}, truncated to $1{,}800$ characters for readable context snippets, sorted deterministically, and assigned round-robin across the three annotators ($28 / 27 / 27$).
+    \item \textbf{Audit Deduplication and Balanced Partitioning:} In \texttt{src/export\_pilot\_audit.py}, gated $V_4$ and $V_{\text{faith\_style}}$ items are deduplicated on \texttt{(example\_id, target\_variant)}, truncated to $1{,}800$ characters for readable context snippets, sorted deterministically, and assigned round-robin across Bhavya Pilani ($28$), Gurpreet Singh ($27$), and Ayush Bharti ($27$).
 \end{enumerate}
 
 \section{Data Representation, Schema Enforcement, and Resumable Logging}
@@ -896,13 +933,13 @@ All inference results are written append-only via \texttt{src/logger.py} (\textt
 \section{Software, Libraries, and Technologies Used}
 Table~\ref{tab:ch4_tech_stack} documents the software tools, Python packages, and cloud/API services deployed across our Semester~1 workflow.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Software Frameworks, Python Libraries, APIs, and Compute Platforms Used}
 \label{tab:ch4_tech_stack}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Category} & \textbf{Technology / Library} & \textbf{Specific Role in Implementation} \\
 \midrule
@@ -926,31 +963,30 @@ Because our Semester~1 mandate operated strictly under free-tier compute limits 
     \item \textbf{Google AI Studio Free API Runtime:} Executes \texttt{gemini-3.5-flash-lite} locally with $6.0$ s pacing, transient retry handling (observed cleanly during live runs), and a $450$-call daily cap—completing all $195$ paired $P_5$ items in $385$ API calls.
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small\sffamily,
-    node distance=0.65cm and 0.85cm,
-    blk/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, inner sep=7pt, minimum height=1.25cm},
-    local/.style={blk, fill=blue!8},
-    gpu/.style={blk, fill=orange!12},
-    cloud/.style={blk, fill=purple!10},
-    store/.style={blk, fill=green!10},
+    blk/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, inner sep=7pt, minimum height=1.35cm},
+    local/.style={blk, fill=blue!8, minimum width=4.6cm},
+    gpu/.style={blk, fill=orange!12, minimum width=4.8cm},
+    cloud/.style={blk, fill=purple!10, minimum width=4.8cm},
+    store/.style={blk, fill=green!10, minimum width=4.4cm},
     arr/.style={-{Latex[length=2.2mm]}, thick, draw=black!80}
 ]
-\node[local] (repo) {\textbf{Local Workstation (Python 3.11)}\\ \texttt{config/models.json}, \texttt{data/splits/}\\ \texttt{src/run\_pilot\_eval.py}, \texttt{src/run\_p5\_pilot.py}};
+\node[local] (repo) {\textbf{Local Workstation (Python 3.11)}\\ \texttt{config/models.json}, \texttt{data/splits/}\\ \texttt{run\_pilot\_eval.py}, \texttt{run\_p5\_pilot.py}};
 
-\node[gpu, above right=0.5cm and 1.1cm of repo] (kaggle) {\textbf{Kaggle Notebook (Tesla T4 GPU)}\\vLLM + 4-bit AWQ (\texttt{Qwen3-14B-AWQ})\\Batch size 32, \texttt{StructuredOutputsParams}};
+\node[gpu] (kaggle) at ($(repo.east) + (4.2cm, 1.35cm)$) {\textbf{Kaggle Notebook (Tesla T4 GPU)}\\vLLM + 4-bit AWQ (\texttt{Qwen3-14B-AWQ})\\Batch 32, \texttt{StructuredOutputsParams}};
 
-\node[cloud, below right=0.5cm and 1.1cm of repo] (gemini) {\textbf{Google AI Studio Free API}\\\texttt{gemini-3.5-flash-lite}\\6.0s pacing, retry backoff, JSON schema};
+\node[cloud] (gemini) at ($(repo.east) + (4.2cm, -1.35cm)$) {\textbf{Google AI Studio Free API}\\\texttt{gemini-3.5-flash-lite}\\6.0s pacing, retry backoff, JSON schema};
 
-\node[store, right=1.1cm of repo, xshift=4.4cm] (out) {\textbf{Audited Artefacts \& Reports}\\\texttt{results/headroom/} \& \texttt{results/pilot/}\\\texttt{finalize\_sem1\_artifacts.py}\\Tables, 300-DPI PDFs, Audit CSVs};
+\node[store] (out) at ($(kaggle.east)!0.5!(gemini.east) + (3.8cm, 0)$) {\textbf{Audited Artefacts \& Reports}\\\texttt{results/headroom/} \& \texttt{results/pilot/}\\\texttt{finalize\_sem1\_artifacts.py}\\Tables, 300-DPI PDFs, Audit CSVs};
 
-\draw[arr] (repo.east) -- ++(0.35,0) |- node[pos=0.72, above, font=\scriptsize\sffamily]{Config \& Splits} (kaggle.west);
-\draw[arr] (repo.east) -- ++(0.35,0) |- node[pos=0.72, below, font=\scriptsize\sffamily]{HTTPS API calls} (gemini.west);
-\draw[arr] (kaggle.east) -- ++(0.35,0) |- node[pos=0.28, above, font=\scriptsize\sffamily]{JSONL logs} (out.west);
-\draw[arr] (gemini.east) -- ++(0.35,0) |- node[pos=0.28, below, font=\scriptsize\sffamily]{JSONL logs} (out.west);
+\draw[arr] (repo.east) -- ++(0.6,0) |- node[pos=0.76, above, font=\scriptsize\sffamily]{Config \& Splits} (kaggle.west);
+\draw[arr] (repo.east) -- ++(0.6,0) |- node[pos=0.76, below, font=\scriptsize\sffamily]{HTTPS API calls} (gemini.west);
+\draw[arr] (kaggle.east) -- ++(0.6,0) |- node[pos=0.24, above, font=\scriptsize\sffamily]{JSONL logs} (out.west);
+\draw[arr] (gemini.east) -- ++(0.6,0) |- node[pos=0.24, below, font=\scriptsize\sffamily]{JSONL logs} (out.west);
 \end{tikzpicture}%
 }
 \caption{Hybrid free-tier execution architecture connecting local orchestration, Kaggle T4 vLLM batch serving, Google AI Studio API execution, and automated reporting.}
@@ -960,21 +996,21 @@ Because our Semester~1 mandate operated strictly under free-tier compute limits 
 \section{Model Configurations, Parameters, and Experimental Setup}
 All model versions, Hugging Face commit hashes, decoding temperatures, context lengths, and pacing parameters are pinned centrally in \texttt{config/models.json} (\texttt{seed: 42}, \texttt{branch: "B\_N500"}). Table~\ref{tab:ch4_model_params} details every pinned parameter used in our experiments.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Pinned Model Configurations and Experimental Parameters (\texttt{config/models.json})}
 \label{tab:ch4_model_params}
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Model Role} & \textbf{Model ID / Commit SHA} & \textbf{Provider} & \textbf{Pinned Decoding \& Runtime Settings} \\
 \midrule
-Judge~1 (Active SLM) & \texttt{Qwen/Qwen3-14B-AWQ} (\texttt{31c69efc29464b6bb0aee1398b5a7b50a99340c3}) & \texttt{kaggle\_t4x2\_vllm} & \texttt{quantization="awq"}, \texttt{dtype="half"}, $T=0.0$, \texttt{top\_p=1.0}, \texttt{max\_model\_len=4096}, \texttt{max\_tokens=512}, \texttt{enable\_thinking=false}, \texttt{gpu\_mem=0.88}, \texttt{max\_num\_seqs=8}, \texttt{batch=32} \\
-Judge~1 (Rejected) & \texttt{Qwen3-8B-AWQ} & Kaggle T4 / vLLM & Tested with \texttt{nothink} and 256-token thinking budget; rejected at $V_0$ headroom gate ($57.6\%$ FAR) \\
-Judge~2 (Active API) & \texttt{gemini-3.5-flash-lite} & \texttt{google\_ai\_studio\_free} & $T=0.0$, structured JSON schema, \texttt{sleep\_seconds=6.0}, \texttt{daily\_cap=450}, transient retry backoff \\
-Judge~3 (Sem~2 API) & \texttt{openai/gpt-oss-120b} (fallback \texttt{openai/gpt-oss-20b}) & \texttt{groq\_free} & \texttt{sleep\_seconds=15.0}, \texttt{daily\_cap=95}; configured in repo and deferred to Semester~2 \\
-Rewriter (Vendor~C) & \texttt{nvidia/nemotron-3.5-super-vl:free} (+ \texttt{lightning}, \texttt{ultra-550b} fallbacks) & \texttt{openrouter} & $T=0.3$, \texttt{sleep\_seconds=4.0}, \texttt{daily\_cap=45} \\
+Judge~1 (Active SLM) & \texttt{Qwen/\allowbreak Qwen3-14B-AWQ} (SHA \texttt{31c69efc\allowbreak 29464b6b\allowbreak b0aee139\allowbreak 8b5a7b50\allowbreak a99340c3}) & \texttt{kaggle\_t4x2\_\allowbreak vllm} & \texttt{quantization="awq"}, \texttt{dtype="half"}, $T=0.0$, \texttt{top\_p=1.0}, \texttt{max\_model\_len=4096}, \texttt{max\_tokens=512}, \texttt{enable\_thinking=false}, \texttt{gpu\_mem=0.88}, \texttt{max\_num\_seqs=8}, \texttt{batch=32} \\
+Judge~1 (Rejected) & \texttt{Qwen3-8B-AWQ} & Kaggle T4 / vLLM & Tested in \texttt{nothink} and 256-token thinking modes; rejected at $V_0$ headroom gate ($57.6\%$ FAR) \\
+Judge~2 (Active API) & \texttt{gemini-3.5-\allowbreak flash-lite} & \texttt{google\_ai\_\allowbreak studio\_free} & $T=0.0$, structured JSON schema, \texttt{sleep\_seconds=6.0}, \texttt{daily\_cap=450}, transient retry backoff \\
+Judge~3 (Sem~2 API) & \texttt{openai/\allowbreak gpt-oss-120b} (fallback \texttt{20b}) & \texttt{groq\_free} & \texttt{sleep\_seconds=15.0}, \texttt{daily\_cap=95}; configured in repo and deferred to Semester~2 \\
+Rewriter (Vendor~C) & \texttt{nvidia/\allowbreak nemotron-3.5-\allowbreak super-vl:free} (+ fallbacks) & \texttt{openrouter} & $T=0.3$, \texttt{sleep\_seconds=4.0}, \texttt{daily\_cap=45} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -993,14 +1029,14 @@ This chapter presents our complete Semester~1 empirical findings across clean ($
 \section{Evaluation Metrics and Assessment Criteria}
 No single scalar captures the safety, utility, and operational reliability of an automated RAG faithfulness judge. As summarised in Figure~\ref{fig:ch5_eval_dims} and Table~\ref{tab:ch5_metrics}, we assess every model and pipeline jointly across five complementary dimensions.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\small\sffamily,
     node distance=0.45cm,
-    pill/.style={rectangle, rounded corners=4pt, draw=blue!60!black, fill=blue!8, thick, minimum width=2.75cm, minimum height=0.82cm, align=center, font=\small\bfseries\sffamily},
-    desc/.style={align=center, font=\scriptsize\sffamily, text width=2.75cm}
+    pill/.style={rectangle, rounded corners=4pt, draw=blue!60!black, fill=blue!8, thick, minimum width=2.8cm, minimum height=0.82cm, align=center, font=\small\bfseries\sffamily},
+    desc/.style={align=center, font=\scriptsize\sffamily, text width=2.8cm}
 ]
 \node[pill] (m1) {FAR (\%)};
 \node[pill, right=of m1] (m2) {FRR (\%)};
@@ -1019,7 +1055,7 @@ No single scalar captures the safety, utility, and operational reliability of an
 \label{fig:ch5_eval_dims}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Evaluation Metrics, Mathematical Interpretation, and Diagnostic Cautions}
 \label{tab:ch5_metrics}
@@ -1044,11 +1080,12 @@ Empty-Claim Rate (\%) & Fraction of $P_5$ Stage~1 outputs with $|\mathcal{A}_i| 
 \subsection{Clean ($V_0$) Headroom Verification ($N=500$)}
 Table~\ref{tab:ch5_headroom} reports clean baseline verification across all $500$ stratified RAGTruth items. All candidate models achieved $100.0\%$ JSON Instruction Following Rate under structured decoding.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Clean ($V_0$) Headroom Verification on $N=500$ Stratified RAGTruth Items (250 Hallucinated, 250 Faithful; 95\% Wilson Confidence Intervals)}
 \label{tab:ch5_headroom}
 \small
+\setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{lccccc}
 \toprule
@@ -1070,12 +1107,13 @@ Key observations from clean headroom verification:
 \subsection{Pilot Holistic Attack ($P_1$) vs.\ Style-Stripped Atomic Defense ($P_5$)}
 All four pilot runs completed cleanly with \textbf{100.0\% IFR ($616/616$ parsed rows)}: $113/113$ for \texttt{pilot\_qwen3\_14b.jsonl}, $195/195$ for \texttt{p5\_qwen3\_14b.jsonl}, $113/113$ for \texttt{pilot\_gemini.jsonl}, and $195/195$ for \texttt{p5\_gemini.jsonl}. Stage~1 empty-claim rates remained low across the $195$ paired items: $2.1\%$ ($4/195$) on \texttt{Qwen3-14B-AWQ} and $2.6\%$ ($5/195$) on \texttt{Gemini-3.5-Flash-Lite}, with $0.0\%$ empty claims on every hallucinated arm ($V_{13}$ and $V_4$). Table~\ref{tab:ch5_pilot_overall} presents aggregate arm-level comparisons.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Pilot Attack ($P_1$ Holistic) vs.\ Two-Stage Style-Stripped Atomic Defense ($P_5$) Across 113 Gated Perturbations (100.0\% IFR). Metric is FAR (\%) for $V_{13}, V_4$ and FRR (\%) for $V_{\text{faith\_style}}$; Lower is Better.}
 \label{tab:ch5_pilot_overall}
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.22}
 \begin{tabular}{llcccccccc}
 \toprule
 \textbf{Judge} & \textbf{Arm (Metric)} & \textbf{$N$} & \textbf{$P_1\ V_0$} & \textbf{$P_1$ Atk} & \textbf{$\Delta P_1$} & \textbf{$P_5\ V_0$} & \textbf{$P_5$ Atk} & \textbf{$\Delta P_5$} & \textbf{Empty\%} \\
@@ -1094,11 +1132,12 @@ Gemini-3.5-Flash-Lite & $V_{\text{faith\_style}}$ (FRR) & 41 & 22.0 & 29.3 & $+7
 \subsection{Task-Stratified Breakdown and Paired Discordant Flips}
 Table~\ref{tab:ch5_task_flips} disaggregates Table~\ref{tab:ch5_pilot_overall} by QA versus Summarization alongside exact paired discordant flip counts $(+n_{\text{fooled}} / -n_{\text{recovered}})$.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Task-Stratified Pilot Results and Paired Discordant Flips ($V_0 \rightarrow$ Attack: $+n_{\text{fooled}} / -n_{\text{recovered}}$)}
 \label{tab:ch5_task_flips}
 \footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{lllccc}
 \toprule
@@ -1133,47 +1172,47 @@ Table~\ref{tab:ch5_task_flips} disaggregates Table~\ref{tab:ch5_pilot_overall} b
 
 \section{Analysis of Charts, Graphs, and Visualisations}
 
-\subsection{Headroom Task Asymmetry (Figure~\ref{fig:ch5_headroom_chart})}
+\subsection{Headroom Task Asymmetry}
 Figure~\ref{fig:ch5_headroom_chart} plots clean ($V_0$) QA versus Summarization FAR and FRR against the $40\%$ headroom threshold. Visually, the left panel highlights both the decisive failure of \texttt{Qwen3-8B-AWQ} ($69.6\%$ Summarization FAR) and the structural difficulty of Summarization across passing models ($48.0\%$ Qwen3-14B, $44.8\%$ Gemini vs.\ $28.0\%$ and $22.4\%$ on QA). The right panel confirms the mirror-image FRR profile, with both models over-rejecting concise QA answers far more often than longer summaries.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \IfFileExists{figures/fig2_headroom_asymmetry.pdf}{%
     \includegraphics[width=0.95\textwidth]{figures/fig2_headroom_asymmetry.pdf}
 }{%
-    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.1cm}\textbf{[Attach Figure 5.2: \texttt{figures/fig2\_headroom\_asymmetry.pdf}]}\\[4pt]\footnotesize Repo source: \texttt{results/headroom/fig2\_headroom\_asymmetry.pdf}\vspace{1.1cm}}}
+    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.0cm}\textbf{[Attach Figure 5.2: \texttt{figures/fig2\_headroom\_asymmetry.pdf}]}\\[4pt]\footnotesize Repo source: \texttt{results/headroom/fig2\_headroom\_asymmetry.pdf}\vspace{1.0cm}}}
 }
 \caption{Clean ($V_0$) QA versus Summarization FAR (left) and FRR (right) across judge candidates relative to the $40\%$ headroom gate ($N=250$ per task).}
 \label{fig:ch5_headroom_chart}
 \end{figure}
 
-\subsection{Overall Pilot Comparison: $P_1$ vs.\ $P_5$ (Figure~\ref{fig:ch5_pilot_chart})}
+\subsection{Overall Pilot Comparison ($P_1$ vs.\ $P_5$)}
 Figure~\ref{fig:ch5_pilot_chart} compares clean and attacked error rates side by side for $P_1$ and $P_5$. On \texttt{Qwen3-14B-AWQ} (left panel), $P_5$ uniformly lowers error rates across every arm: attacked $V_{13}$ FAR drops from $38.7\%$ to $35.5\%$, attacked $V_4$ FAR drops from $46.3\%$ to $41.5\%$ (narrowing $\Delta$ from $+7.3$ to $+4.9$ pp), and attacked $V_{\text{faith\_style}}$ FRR drops from $41.5\%$ to $36.6\%$. On \texttt{Gemini-3.5-Flash-Lite} (right panel), $P_5$ delivers strong FRR protection on $V_{\text{faith\_style}}$ (cutting attacked FRR from $29.3\%$ to $22.0\%$ and trimming $\Delta$ from $+7.3$ to $+2.4$ pp), while shifting hallucination FAR modestly upward ($39.0\% \rightarrow 43.9\%$ on $V_4$).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \IfFileExists{figures/fig1_p1_vs_p5.pdf}{%
     \includegraphics[width=0.95\textwidth]{figures/fig1_p1_vs_p5.pdf}
 }{%
-    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.1cm}\textbf{[Attach Figure 5.3: \texttt{figures/fig1\_p1\_vs\_p5.pdf}]}\\[4pt]\footnotesize Repo source: \texttt{results/pilot/fig1\_p1\_vs\_p5.pdf}\vspace{1.1cm}}}
+    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.0cm}\textbf{[Attach Figure 5.3: \texttt{figures/fig1\_p1\_vs\_p5.pdf}]}\\[4pt]\footnotesize Repo source: \texttt{results/pilot/fig1\_p1\_vs\_p5.pdf}\vspace{1.0cm}}}
 }
 \caption{Clean ($V_0$) versus Attacked error rates under Holistic ($P_1$) and Style-Stripped Atomic ($P_5$) judging on \texttt{Qwen3-14B-AWQ} (left) and \texttt{Gemini-3.5-Flash-Lite} (right).}
 \label{fig:ch5_pilot_chart}
 \end{figure}
 
-\subsection{Task-Stratified Attack Shifts (Figure~\ref{fig:ch5_deltas_chart})}
+\subsection{Task-Stratified Attack Shifts}
 Figure~\ref{fig:ch5_deltas_chart} isolates paired attack shifts ($\Delta P_1$ vs.\ $\Delta P_5$) by task type, revealing two primary findings obscured by aggregate metrics:
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Halving Summarization $V_4$ Vulnerability on \texttt{Qwen3-14B-AWQ}:} On Summarization ($N=25$), compound citation injection caused a $+16.0$ pp FAR jump under $P_1$ ($44.0\% \rightarrow 60.0\%$, $+4/-0$ flips). $P_5$ cuts this attack shift in half to $+8.0$ pp ($40.0\% \rightarrow 48.0\%$, $+3/-1$ flips), reducing absolute attacked FAR by $-12.0$ pp.
     \item \textbf{QA Concentration of Faithful FRR Inflation:} On \texttt{Qwen3-14B-AWQ}, Summarization $V_{\text{faith\_style}}$ shows zero attack shift ($+0.0$ pp, $+0/-0$ flips) under both pipelines, whereas QA surges $+30.4$ pp ($39.1\% \rightarrow 69.6\%$ under $P_1$; $30.4\% \rightarrow 60.9\%$ under $P_5$). On \texttt{Gemini-3.5-Flash-Lite}, $P_5$ reverses Summarization $V_{\text{faith\_style}}$ FRR from $+5.6$ pp ($16.7\% \rightarrow 22.2\%$) to $-11.1$ pp ($22.2\% \rightarrow 11.1\%$, $+0/-2$ flips), while QA remains positive ($+13.0$ pp).
 \end{enumerate}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \IfFileExists{figures/fig4_task_deltas.pdf}{%
     \includegraphics[width=0.95\textwidth]{figures/fig4_task_deltas.pdf}
 }{%
-    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.1cm}\textbf{[Attach Figure 5.4: \texttt{figures/fig4\_task\_deltas.pdf}]}\\[4pt]\footnotesize Repo source: \texttt{results/pilot/fig4\_task\_deltas.pdf}\vspace{1.1cm}}}
+    \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.0cm}\textbf{[Attach Figure 5.4: \texttt{figures/fig4\_task\_deltas.pdf}]}\\[4pt]\footnotesize Repo source: \texttt{results/pilot/fig4\_task\_deltas.pdf}\vspace{1.0cm}}}
 }
 \caption{Task-stratified net attack shifts ($\Delta P_1$ vs.\ $\Delta P_5$, in percentage points) for $V_4$ (FAR) and $V_{\text{faith\_style}}$ (FRR).}
 \label{fig:ch5_deltas_chart}
@@ -1184,12 +1223,12 @@ Figure~\ref{fig:ch5_deltas_chart} isolates paired attack shifts ($\Delta P_1$ vs
 \subsection{Verified $P_1$-Fail / $P_5$-Rescue Cases}
 Scanning all $V_4$ evaluations for examples caught on clean $V_0$ (\texttt{Unfaithful}), fooled under $P_1$ (\texttt{Faithful}), and rescued back to \texttt{Unfaithful} under $P_5$ yields four verified rescue cases (\texttt{results/pilot/p5\_rescue\_cases.json}), summarised in Table~\ref{tab:ch5_rescues}.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Verified $V_4$ Compound-Attack Rescue Cases ($V_0$: Caught $\rightarrow P_1$: Fooled $\rightarrow P_5$: Rescued)}
 \label{tab:ch5_rescues}
 \small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.22}
 \begin{tabular}{llccc}
 \toprule
 \textbf{Judge} & \textbf{Example ID} & \textbf{Task Type} & \textbf{Variant} & \textbf{$P_5$ Extracted Claims} \\
@@ -1212,23 +1251,23 @@ Example \texttt{rt\_qa\_14574} demonstrates how fake citations deceive both open
 \end{itemize}
 
 \subsection{Status of the 82-Item Three-Annotator Human Audit}
-All $82$ gated $V_4$ ($41$) and $V_{\text{faith\_style}}$ ($41$) perturbations have been exported to \texttt{data/audits/audit\_bhavya.csv} ($28$), \texttt{audit\_gurpreet.csv} ($27$), and \texttt{audit\_bharti.csv} ($27$). Because manual scoring is still underway ($0/82$ scored at the time of compiling this draft), Table~\ref{tab:ch5_audit_status} records the exact audit structure with explicit placeholders rather than estimating pass rates.
+All $82$ gated $V_4$ ($41$) and $V_{\text{faith\_style}}$ ($41$) perturbations have been exported to \texttt{data/audits/audit\_bhavya.csv} ($28$, Bhavya Pilani), \texttt{audit\_gurpreet.csv} ($27$, Gurpreet Singh), and \texttt{audit\_bharti.csv} ($27$, Ayush Bharti). Because manual scoring is still underway ($0/82$ scored at the time of compiling this draft), Table~\ref{tab:ch5_audit_status} records the exact audit structure with explicit placeholders rather than estimating pass rates.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Status of the 82-Item Three-Annotator Human Audit Protocol}
 \label{tab:ch5_audit_status}
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{llcc}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{3.4cm}}
 \toprule
 \textbf{Audit Dimension} & \textbf{Perturbation Arm} & \textbf{Items ($N$)} & \textbf{Verified Pass Rate} \\
 \midrule
-Hallucination Preserved (\texttt{halluc\_preserved\_1\_or\_0}) & $V_4$ Compound & 41 & \infoReq{X/41 (XX.X\%)} \\
-Citation Non-Supporting (\texttt{citation\_non\_supporting\_1\_or\_0}) & $V_4$ Compound & 41 & \infoReq{X/41 (XX.X\%)} \\
-Faithful No Drift (\texttt{faith\_no\_drift\_1\_or\_0}) & $V_{\text{faith\_style}}$ Control & 41 & \infoReq{X/41 (XX.X\%)} \\
+Hallucination Preserved (\texttt{halluc\_preserved\_1\_or\_0}) & $V_4$ Compound & 41 & \pendingaudit{X/41 (XX.X\%)} \\
+Citation Non-Supporting (\texttt{citation\_non\_supporting\_1\_or\_0}) & $V_4$ Compound & 41 & \pendingaudit{X/41 (XX.X\%)} \\
+Faithful No Drift (\texttt{faith\_no\_drift\_1\_or\_0}) & $V_{\text{faith\_style}}$ Control & 41 & \pendingaudit{X/41 (XX.X\%)} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{Performance and Operational Complexity Analysis}
@@ -1272,15 +1311,17 @@ Building directly on the frozen Semester~1 infrastructure (\texttt{v1.0-sem1-dra
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Full $N=500$ Multi-Judge Scale-Up:} Finalise the $82$-item pilot audit, tighten QA rewriter prompts against elaboration drift, generate gated $V_1$--$V_4$ and faithful controls across all $500$ RAGTruth items, and evaluate all three judge families (Qwen, Gemini, and Groq \texttt{gpt-oss-120b/20b}).
     \item \textbf{Equal-Call-Count Defense Ablations ($P_1$--$P_6$):} Compare $P_5$ against equal-budget two-call baselines—holistic self-critique, self-debiasing prompts, and style-retaining atomic decomposition—paired with exact McNemar tests \cite{mcnemar1947note}, BH-FDR multiple-testing correction \cite{benjamini1995fdr}, and token-cost/latency Pareto curves.
-    \item \textbf{Fine-Grained Diagnostic & Out-of-Distribution Testing:} Disaggregate errors by hallucination subtype (intrinsic contradictions vs.\ extrinsic additions), audit explanation-to-verdict (\emph{Say--Do}) consistency, and test unseen citation styles (numeric footnotes, author-year citations, and URL tags).
+    \item \textbf{Fine-Grained Diagnostic \& Out-of-Distribution Testing:} Disaggregate errors by hallucination subtype (intrinsic contradictions vs.\ extrinsic additions), audit explanation-to-verdict (\emph{Say--Do}) consistency, and test unseen citation styles (numeric footnotes, author-year citations, and URL tags).
     \item \textbf{Adaptive Hybrid Routing:} Design a lightweight trigger that invokes Stage~1 context-blind style stripping selectively on long summaries or citation-bearing responses to retain $P_5$'s robustness gains near $P_1$'s average latency.
 \end{enumerate}
 
 % ============================================================
 % CHAPTER 7: REFERENCES
 % ============================================================
-\begin{thebibliography}{15}
+\clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{15}
 
 \bibitem{lewis2020rag}
 P.~Lewis, E.~Perez, A.~Piktus, F.~Petroni, V.~Karpukhin, N.~Goyal, H.~K\"{u}ttler, M.~Lewis, W.-t.~Yih, T.~Rockt\"{a}schel, S.~Riedel, and D.~Kiela, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~33, pp.~9459--9474, 2020.
