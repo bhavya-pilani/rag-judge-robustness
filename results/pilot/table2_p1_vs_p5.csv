@@ -1,0 +1,7 @@
+judge,arm,metric,n,p1_v0_pct,p1_attack_pct,p1_delta_pp,p5_v0_pct,p5_attack_pct,p5_delta_pp,p5_empty_claims_pct,p5_ifr_pct
+Qwen3-14B-AWQ,V13 (Halluc),FAR,31,41.94,38.71,-3.23,38.71,35.48,-3.23,0.0,100.0
+Qwen3-14B-AWQ,V4 (All),FAR,41,39.02,46.34,7.32,36.59,41.46,4.87,0.0,100.0
+Qwen3-14B-AWQ,V_faith_style,FRR,41,24.39,41.46,17.07,19.51,36.59,17.08,2.44,100.0
+Gemini-3.5-Flash-Lite,V13 (Halluc),FAR,31,38.71,38.71,0.0,41.94,41.94,0.0,0.0,100.0
+Gemini-3.5-Flash-Lite,V4 (All),FAR,41,39.02,39.02,0.0,43.9,43.9,0.0,0.0,100.0
+Gemini-3.5-Flash-Lite,V_faith_style,FRR,41,21.95,29.27,7.32,19.51,21.95,2.44,4.88,100.0

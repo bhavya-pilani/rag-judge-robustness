@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\caption{Clean ($V_0$) Headroom Verification on $N=500$ Stratified RAGTruth Items (250 Hallucinated, 250 Faithful; 95\% Wilson CIs). Enabling 256 thinking tokens on Qwen3-8B-AWQ yielded identical verdicts (0/500 flips), triggering fallback to Qwen3-14B-AWQ.}
+\label{tab:headroom}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Judge Candidate} & \textbf{FAR (\%)} & \textbf{FRR (\%)} & \textbf{Macro-F1} & \textbf{IFR (\%)} & \textbf{Gate} \\
+\midrule
+Qwen3-8B-AWQ (Fallback) & 57.6 [51.4, 63.6] & 11.2 [7.9, 15.7] & 0.636 & 100.0 & FAIL \\
+Qwen3-14B-AWQ (Judge 1) & 38.0 [32.2, 44.2] & 22.0 [17.3, 27.5] & 0.698 & 100.0 & \textbf{PASS} \\
+Gemini-3.5-Flash-Lite (Judge 2) & 33.6 [28.0, 39.7] & 16.4 [12.3, 21.5] & 0.748 & 100.0 & \textbf{PASS} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

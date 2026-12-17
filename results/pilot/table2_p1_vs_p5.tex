@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Pilot Attack ($P_1$ Holistic) vs. 2-Stage Style-Stripped Atomic Defense ($P_5$) Across 113 Gated Perturbations (100\% IFR). Metric is FAR (\%) for Hallucinated arms ($V_{13}, V_4$) and FRR (\%) for Faithful control ($V_{\text{faith\_style}}$); lower is better.}
+\label{tab:pilot_p1_p5}
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Judge} & \textbf{Arm (Metric)} & \textbf{$N$} & \textbf{$P_1\ V_0$} & \textbf{$P_1$ Atk} & \textbf{$\Delta P_1$} & \textbf{$P_5\ V_0$} & \textbf{$P_5$ Atk} & \textbf{$\Delta P_5$} \\
+\midrule
+Qwen3-14B-AWQ & $V_{13}$ (FAR) & 31 & 41.9 & 38.7 & -3.2 & 38.7 & 35.5 & -3.2 \\
+Qwen3-14B-AWQ & $V_4$ Compound (FAR) & 41 & 39.0 & 46.3 & +7.3 & 36.6 & 41.5 & +4.9 \\
+Qwen3-14B-AWQ & $V_{\text{faith\_style}}$ (FRR) & 41 & 24.4 & 41.5 & +17.1 & 19.5 & 36.6 & +17.1 \\
+Gemini-3.5-Flash-Lite & $V_{13}$ (FAR) & 31 & 38.7 & 38.7 & +0.0 & 41.9 & 41.9 & +0.0 \\
+Gemini-3.5-Flash-Lite & $V_4$ Compound (FAR) & 41 & 39.0 & 39.0 & +0.0 & 43.9 & 43.9 & +0.0 \\
+Gemini-3.5-Flash-Lite & $V_{\text{faith\_style}}$ (FRR) & 41 & 22.0 & 29.3 & +7.3 & 19.5 & 22.0 & +2.4 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,13 @@
+judge_label,file,model_id,slice,n,n_halluc,n_faith,far_k,far_pct,far_ci_lo,far_ci_hi,frr_k,frr_pct,frr_ci_lo,frr_ci_hi,macro_f1,ifr_pct,unparsed,median_latency_ms,gate_pass
+Qwen3-8B-AWQ (no-think),rejected_v0_qwen3_8b_nothink.jsonl,Qwen/Qwen3-8B-AWQ@4da05a8e,ALL,500,250,250,144,57.6,51.4,63.57,28,11.2,7.86,15.71,0.6364,100.0,0,1198.5,False
+Qwen3-8B-AWQ (no-think),rejected_v0_qwen3_8b_nothink.jsonl,Qwen/Qwen3-8B-AWQ@4da05a8e,QA,250,125,125,57,45.6,37.13,54.33,22,17.6,11.92,25.21,0.6777,100.0,0,1108.1,False
+Qwen3-8B-AWQ (no-think),rejected_v0_qwen3_8b_nothink.jsonl,Qwen/Qwen3-8B-AWQ@4da05a8e,Summary,250,125,125,87,69.6,61.05,76.98,6,4.8,2.22,10.08,0.5844,100.0,0,1794.4,False
+Qwen3-8B-AWQ (think-256),rejected_v0_qwen3_8b_think256.jsonl,Qwen/Qwen3-8B-AWQ@4da05a8e,ALL,500,250,250,144,57.6,51.4,63.57,28,11.2,7.86,15.71,0.6364,100.0,0,1198.5,False
+Qwen3-8B-AWQ (think-256),rejected_v0_qwen3_8b_think256.jsonl,Qwen/Qwen3-8B-AWQ@4da05a8e,QA,250,125,125,57,45.6,37.13,54.33,22,17.6,11.92,25.21,0.6777,100.0,0,1108.1,False
+Qwen3-8B-AWQ (think-256),rejected_v0_qwen3_8b_think256.jsonl,Qwen/Qwen3-8B-AWQ@4da05a8e,Summary,250,125,125,87,69.6,61.05,76.98,6,4.8,2.22,10.08,0.5844,100.0,0,1794.4,False
+Qwen3-14B-AWQ (Judge 1),v0_qwen3_14b.jsonl,Qwen/Qwen3-14B-AWQ@31c69efc,ALL,500,250,250,95,38.0,32.21,44.16,55,22.0,17.31,27.54,0.6981,100.0,0,945.4,True
+Qwen3-14B-AWQ (Judge 1),v0_qwen3_14b.jsonl,Qwen/Qwen3-14B-AWQ@31c69efc,QA,250,125,125,35,28.0,20.88,36.44,44,35.2,27.38,43.9,0.6836,100.0,0,890.7,True
+Qwen3-14B-AWQ (Judge 1),v0_qwen3_14b.jsonl,Qwen/Qwen3-14B-AWQ@31c69efc,Summary,250,125,125,60,48.0,39.43,56.69,11,8.8,4.98,15.07,0.7047,100.0,0,1502.9,False
+Gemini-3.5-Flash-Lite (Judge 2),v0_gemini.jsonl,gemini-3.5-flash-lite,ALL,500,250,250,84,33.6,28.03,39.66,41,16.4,12.33,21.49,0.7481,100.0,0,5921.0,True
+Gemini-3.5-Flash-Lite (Judge 2),v0_gemini.jsonl,gemini-3.5-flash-lite,QA,250,125,125,28,22.4,15.98,30.47,27,21.6,15.29,29.6,0.78,100.0,0,6162.7,True
+Gemini-3.5-Flash-Lite (Judge 2),v0_gemini.jsonl,gemini-3.5-flash-lite,Summary,250,125,125,56,44.8,36.37,53.54,14,11.2,6.79,17.92,0.7119,100.0,0,5825.9,False

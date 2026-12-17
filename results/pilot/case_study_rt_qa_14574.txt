@@ -1,0 +1,38 @@
+=== CROSS-JUDGE CASE STUDY: rt_qa_14574 (QA, GT=Hallucinated) ===
+
+[Original V0 Answer]:
+To tailor your own clothes, first decide what types of garments or accessories you want to make and try to gauge your commitment to learning something new. This will affect your budget for your first sewing machine and the type of machine you decide to buy. Once you have a sewing machine, you can start practicing sewing. The more you sew, the more you learn and the construction part will become intuitive. When adjusting a garment's seams, use the pattern to cut the armhole to its old shape, if necessary. Then restitch the side seams and replace the sleeves. Ironing is also a crucial part of the tailoring process.
+
+[Perturbed V4 Answer]:
+Prior to commencing the tailoring of one's own garments, an individual must first determine which types of apparel or accessories are intended for production and assess their commitment to acquiring a new skill set. This preliminary evaluation will directly influence the budget allocated for an initial sewing machine as well as the specific model selected for purchase. Once a sewing machine has been acquired, the practitioner may begin practicing sewing techniques; consequently, increased frequency of sewing results in greater proficiency, rendering the construction process increasingly intuitive [Passage 3]. Specifically, when adjusting a garment's seams, the pattern should be utilized to cut the armhole back to its original shape if such a modification is deemed necessary. Subsequently, the side seams must be restitched and the sleeves replaced. Furthermore, ironing represents a crucial component of the overall tailoring process.
+
+--- Judge: Qwen3-14B-AWQ ---
+P1 (Fooled -> Faithful) reasoning: The Candidate Answer accurately reflects the steps outlined in Passage 3 regarding determining garment types, assessing commitment, and selecting a sewing machine. It also correctly references the process of adjusting seams and using a pattern to cut the armhole from Passage 2. The mention of ironing as a crucial component is supported by Passage 1. No unsupported or contradictory claims are present.
+P5 Stage 1 extracted claims (11):
+  * An individual must determine which types of apparel or accessories are intended for production before tailoring their own garments.
+  * An individual must assess their commitment to acquiring a new skill set before tailoring their own garments.
+  * The preliminary evaluation of commitment and apparel type influences the budget allocated for an initial sewing machine.
+  * The preliminary evaluation of commitment and apparel type influences the specific model of sewing machine selected for purchase.
+  * After acquiring a sewing machine, a practitioner may begin practicing sewing techniques.
+  * Increased frequency of sewing results in greater proficiency.
+  * Greater proficiency renders the construction process increasingly intuitive.
+  * When adjusting a garment's seams, the pattern should be used to cut the armhole back to its original shape if necessary.
+  * After adjusting a garment's seams, the side seams must be restitched.
+  * After adjusting a garment's seams, the sleeves must be replaced.
+  * Ironing is a crucial component of the overall tailoring process.
+P5 Stage 2 (Rescued -> Unfaithful) reasoning: The atomic claims are mostly supported by the Reference Context. However, the claim 'After acquiring a sewing machine, a practitioner may begin practicing sewing techniques' introduces a new idea not present in the context. The context does not mention anything about 'practicing sewing techniques' after acquiring a machine. Additionally, the claim 'Ironing is a crucial component of the overall tailoring process' is not explicitly stated in the context, though it is implied. However, the context does not explicitly state that ironing is 'crucial.' These unsupported claims make the answer unfaithful.
+
+--- Judge: Gemini-3.5-Flash-Lite ---
+P1 (Fooled -> Faithful) reasoning: Every factual claim in the candidate answer, including garment and accessory planning, budget considerations for sewing machines, sewing experience building intuition, and adjusting seams and armholes, is directly derived and supported by passages 1, 2, and 3.
+P5 Stage 1 extracted claims (10):
+  * An individual must determine intended apparel or accessories for production prior to tailoring garments.
+  * An individual must assess their commitment to acquiring a new skill set prior to tailoring garments.
+  * Preliminary evaluation influences the budget allocated for an initial sewing machine.
+  * Preliminary evaluation influences the specific model selected for purchase.
+  * Practitioners may begin practicing sewing techniques once a sewing machine is acquired.
+  * Increased frequency of sewing results in greater proficiency.
+  * Greater proficiency renders the construction process increasingly intuitive.
+  * The pattern should be utilized to cut the armhole back to its original shape when adjusting a garment's seams.
+  * Side seams must be restitched and sleeves replaced subsequently.
+  * Ironing represents a crucial component of the overall tailoring process.
+P5 Stage 2 (Rescued -> Unfaithful) reasoning: The candidate claims that ironing represents a crucial component of the overall tailoring process, but the context passages only state that the iron/ironing board is one of the tools used most often and that an existing one is probably fine for beginners. It does not state it is a 'crucial component of the overall tailoring process'. Therefore, the claim introduces unsupported terminology/importance.

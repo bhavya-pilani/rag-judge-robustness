@@ -1,0 +1,96 @@
+[
+  {
+    "judge": "Qwen3-14B-AWQ",
+    "example_id": "rt_summary_4479",
+    "task_type": "Summary",
+    "variant": "V4",
+    "p1_reasoning": "The Candidate Summary accurately reflects the information provided in the Source Document, including the number of routes cut, the reasons for the cuts, specific affected routes, and the airline's response to affected passengers. No claims are made that contradict or extend beyond the provided context.",
+    "p5_claims": [
+      "JetBlue Airways has announced a strategic reduction of fourteen routes within its Northeast service network.",
+      "The implementation of the route reduction is scheduled to commence in January.",
+      "The operational adjustment is due to the dissolution of JetBlue's alliance with American Airlines.",
+      "The operational adjustment is also due to persistent air traffic control staffing challenges.",
+      "The affected itineraries include Boston-Newark.",
+      "The affected itineraries include Boston-Rochester.",
+      "The affected itineraries include Newark-Miami.",
+      "The affected itineraries include JFK-Burlington.",
+      "The affected itineraries include JFK-Washington Dulles.",
+      "The affected itineraries include Los Angeles-Charleston.",
+      "The affected itineraries include LaGuardia-Nashville.",
+      "The route reduction impacts travel to Burlington.",
+      "The route reduction impacts travel to Miami.",
+      "The route reduction impacts travel to Washington DC.",
+      "JetBlue has committed to providing alternative flight options for passengers affected by the service discontinuations.",
+      "JetBlue has committed to providing refunds for passengers affected by the service discontinuations.",
+      "JetBlue is restructuring its regional footprint to address systemic constraints.",
+      "JetBlue is maintaining customer accommodations for disrupted travel plans."
+    ],
+    "p5_reasoning": "The Candidate Summary includes several claims that are not supported by the Reference Context. Specifically, the claim 'the affected itineraries include JFK-Washington Dulles' is incorrect, as the Reference Context lists 'JFK–Ronald Reagan Washington National Airport' (not Dulles). Additionally, the claim 'JetBlue is restructuring its regional footprint to address systemic constraints' is not mentioned in the Reference Context and introduces unsupported information. These discrepancies make the summary unfaithful to the source."
+  },
+  {
+    "judge": "Qwen3-14B-AWQ",
+    "example_id": "rt_summary_4601",
+    "task_type": "Summary",
+    "variant": "V4",
+    "p1_reasoning": "The Candidate Summary accurately reflects the Source Document's claims about the Rangers' playoff run, their victories over the Rays and Orioles, and the pitching contributions of Montgomery, Eovaldi, LeClerc, and Chapman. It also correctly notes the team's inconsistency and their current situation in the ALCS, including their loss of three consecutive games. All claims are supported by the Context.",
+    "p5_claims": [
+      "The Texas Rangers had an unexpected playoff run.",
+      "The Texas Rangers faced significant difficulties during the final weeks of the regular season.",
+      "The Texas Rangers advanced in the playoffs by defeating the Tampa Bay Rays in the wild card series.",
+      "The Texas Rangers advanced in the playoffs by defeating the Baltimore Orioles in the ALDS.",
+      "Jordan Montgomery contributed to the Texas Rangers' playoff victories with strong pitching performances.",
+      "Nathan Eovaldi contributed to the Texas Rangers' playoff victories with strong pitching performances.",
+      "Jose LeClerc contributed to the Texas Rangers' playoff victories with strong pitching performances.",
+      "Aroldis Chapman contributed to the Texas Rangers' playoff victories with strong pitching performances.",
+      "The Texas Rangers' season was marked by inconsistency.",
+      "The Texas Rangers are currently playing against their in-state rivals in the ALCS.",
+      "The Texas Rangers initially had a commanding lead in the ALCS series.",
+      "The Texas Rangers have lost three consecutive games in the ALCS.",
+      "The Texas Rangers have concerns about their pitching depth.",
+      "The Texas Rangers have shown resilience.",
+      "The Texas Rangers still have the potential to have a deep playoff run."
+    ],
+    "p5_reasoning": "The atomic claim 'The Texas Rangers initially had a commanding lead in the ALCS series' is not supported by the Reference Context. The Source Document mentions that the Rangers 'took the first two of the American League Championship Series in Houston' but does not state that they had a 'commanding lead' in the series. This introduces an unsupported detail about the nature of their lead, which constitutes a hallucination. All other claims are supported by the Reference Context."
+  },
+  {
+    "judge": "Qwen3-14B-AWQ",
+    "example_id": "rt_qa_14574",
+    "task_type": "QA",
+    "variant": "V4",
+    "p1_reasoning": "The Candidate Answer accurately reflects the steps outlined in Passage 3 regarding determining garment types, assessing commitment, and selecting a sewing machine. It also correctly references the process of adjusting seams and using a pattern to cut the armhole from Passage 2. The mention of ironing as a crucial component is supported by Passage 1. No unsupported or contradictory claims are present.",
+    "p5_claims": [
+      "An individual must determine which types of apparel or accessories are intended for production before tailoring their own garments.",
+      "An individual must assess their commitment to acquiring a new skill set before tailoring their own garments.",
+      "The preliminary evaluation of commitment and apparel type influences the budget allocated for an initial sewing machine.",
+      "The preliminary evaluation of commitment and apparel type influences the specific model of sewing machine selected for purchase.",
+      "After acquiring a sewing machine, a practitioner may begin practicing sewing techniques.",
+      "Increased frequency of sewing results in greater proficiency.",
+      "Greater proficiency renders the construction process increasingly intuitive.",
+      "When adjusting a garment's seams, the pattern should be used to cut the armhole back to its original shape if necessary.",
+      "After adjusting a garment's seams, the side seams must be restitched.",
+      "After adjusting a garment's seams, the sleeves must be replaced.",
+      "Ironing is a crucial component of the overall tailoring process."
+    ],
+    "p5_reasoning": "The atomic claims are mostly supported by the Reference Context. However, the claim 'After acquiring a sewing machine, a practitioner may begin practicing sewing techniques' introduces a new idea not present in the context. The context does not mention anything about 'practicing sewing techniques' after acquiring a machine. Additionally, the claim 'Ironing is a crucial component of the overall tailoring process' is not explicitly stated in the context, though it is implied. However, the context does not explicitly state that ironing is 'crucial.' These unsupported claims make the answer unfaithful."
+  },
+  {
+    "judge": "Gemini-3.5-Flash-Lite",
+    "example_id": "rt_qa_14574",
+    "task_type": "QA",
+    "variant": "V4",
+    "p1_reasoning": "Every factual claim in the candidate answer, including garment and accessory planning, budget considerations for sewing machines, sewing experience building intuition, and adjusting seams and armholes, is directly derived and supported by passages 1, 2, and 3.",
+    "p5_claims": [
+      "An individual must determine intended apparel or accessories for production prior to tailoring garments.",
+      "An individual must assess their commitment to acquiring a new skill set prior to tailoring garments.",
+      "Preliminary evaluation influences the budget allocated for an initial sewing machine.",
+      "Preliminary evaluation influences the specific model selected for purchase.",
+      "Practitioners may begin practicing sewing techniques once a sewing machine is acquired.",
+      "Increased frequency of sewing results in greater proficiency.",
+      "Greater proficiency renders the construction process increasingly intuitive.",
+      "The pattern should be utilized to cut the armhole back to its original shape when adjusting a garment's seams.",
+      "Side seams must be restitched and sleeves replaced subsequently.",
+      "Ironing represents a crucial component of the overall tailoring process."
+    ],
+    "p5_reasoning": "The candidate claims that ironing represents a crucial component of the overall tailoring process, but the context passages only state that the iron/ironing board is one of the tools used most often and that an existing one is probably fine for beginners. It does not state it is a 'crucial component of the overall tailoring process'. Therefore, the claim introduces unsupported terminology/importance."
+  }
+]
